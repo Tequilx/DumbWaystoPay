@@ -1,0 +1,27 @@
+{
+  "name": "@dwtp/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@colyseus/sdk": "~0.17.43",
+    "@dwtp/shared": "workspace:*",
+    "gsap": "^3.15.1",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
+    "vue-router": "^5.7.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vue-tsc": "^3.4.4"
+  }
+}
