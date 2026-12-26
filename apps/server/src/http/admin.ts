@@ -1,12 +1,12 @@
 // Back Office API: /api/admin/*. Everything except /login needs a logged-in staff member.
-// TODO(Kaiwhan): CRUD for events, monsters, cosmetics, items, reward-items, settings,
-// games, stats, and POST /upload to Supabase Storage.
+// TODO(Kaiwhan): CRUD for monsters, cosmetics, items, reward-items, settings, games, stats.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import { matchMaker } from '@colyseus/core'
 import { and, count, desc, eq, ilike, isNull } from 'drizzle-orm'
 import { verifyPassword } from '../auth/password.ts'
 import { db } from '../db/client.ts'
-import { admins, events } from '../db/schema.ts'
+import { EventInput } from '@dwtp/shared/content'
+import { admins, cosmetics, events } from '../db/schema.ts'
 import { STAGE_ROOM, type StageRoom } from '../rooms/StageRoom.ts'
 import { rateLimit } from './rateLimit.ts'
 import { endSession, requireAdmin, startSession, type AdminSession } from './session.ts'
@@ -127,9 +127,31 @@ const AdminEvent = z
     effectNeed: z.number().int().nullable(),
     dropCosmeticId: z.number().int().nullable(),
     callerName: z.string().nullable(),
+    callerImageUrl: z.string().nullable(),
+    audioUrl: z.string().nullable(),
+    published: z.boolean(),
     updatedAt: z.string(),
   })
   .openapi('AdminEvent')
+
+const eventColumns = {
+  id: events.id,
+  title: events.title,
+  kind: events.kind,
+  category: events.category,
+  effectMoney: events.effectMoney,
+  effectNeed: events.effectNeed,
+  dropCosmeticId: events.dropCosmeticId,
+  callerName: events.callerName,
+  callerImageUrl: events.callerImageUrl,
+  audioUrl: events.audioUrl,
+  published: events.published,
+  updatedAt: events.updatedAt,
+}
+const toAdminEvent = <T extends { updatedAt: Date }>(r: T) => ({
+  ...r,
+  updatedAt: r.updatedAt.toISOString(),
+})
 
 adminRoutes.openapi(
   createRoute({
@@ -148,6 +170,7 @@ adminRoutes.openapi(
         page: z.coerce.number().int().min(1).default(1).openapi({ example: 1 }),
         kind: z.enum(['scam', 'good']).optional(),
         category: z.enum(['message', 'call']).optional(),
+        published: z.enum(['true', 'false']).optional(),
       }),
     },
     responses: {
@@ -170,27 +193,18 @@ adminRoutes.openapi(
   }),
   async (c) => {
     if (!db) return c.json({ error: 'database is off' }, 503)
-    const { search, page, kind, category } = c.req.valid('query')
+    const { search, page, kind, category, published } = c.req.valid('query')
     const escaped = search?.replace(/[\\%_]/g, (ch) => '\\' + ch)
     const where = and(
       isNull(events.deletedAt),
       escaped ? ilike(events.title, `%${escaped}%`) : undefined,
       kind ? eq(events.kind, kind) : undefined,
       category ? eq(events.category, category) : undefined,
+      published ? eq(events.published, published === 'true') : undefined,
     )
     const [rows, totals] = await Promise.all([
       db
-        .select({
-          id: events.id,
-          title: events.title,
-          kind: events.kind,
-          category: events.category,
-          effectMoney: events.effectMoney,
-          effectNeed: events.effectNeed,
-          dropCosmeticId: events.dropCosmeticId,
-          callerName: events.callerName,
-          updatedAt: events.updatedAt,
-        })
+        .select(eventColumns)
         .from(events)
         .where(where)
         .orderBy(desc(events.id))
@@ -198,8 +212,150 @@ adminRoutes.openapi(
         .offset((page - 1) * PER_PAGE),
       db.select({ value: count() }).from(events).where(where),
     ])
-    const data = rows.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() }))
+    const data = rows.map(toAdminEvent)
     return c.json({ data, total: totals[0]?.value ?? 0, page, perPage: PER_PAGE }, 200)
+  },
+)
+
+const EventId = z.object({ id: z.coerce.number().int().positive().openapi({ example: 1 }) })
+const eventBody = {
+  body: { content: { 'application/json': { schema: EventInput.openapi('EventInput') } } },
+}
+const eventResponse = (description: string) => ({
+  description,
+  content: { 'application/json': { schema: AdminEvent } },
+})
+
+/** The cosmetic a scam drops must exist; otherwise the insert would fail on the foreign key. */
+async function cosmeticMissing(input: EventInput): Promise<boolean> {
+  if (input.dropCosmeticId === null || !db) return false
+  const [row] = await db
+    .select({ id: cosmetics.id })
+    .from(cosmetics)
+    .where(and(eq(cosmetics.id, input.dropCosmeticId), isNull(cosmetics.deletedAt)))
+  return !row
+}
+
+adminRoutes.openapi(
+  createRoute({
+    method: 'post',
+    path: '/events',
+    tags: ['Admin'],
+    summary: 'Add a question',
+    security,
+    request: eventBody,
+    responses: {
+      201: eventResponse('Created'),
+      400: errorResponse('Invalid question'),
+      401: errorResponse('Not logged in'),
+      503: errorResponse('Database is off'),
+    },
+  }),
+  async (c) => {
+    if (!db) return c.json({ error: 'database is off' }, 503)
+    const input = c.req.valid('json')
+    if (await cosmeticMissing(input)) return c.json({ error: 'unknown dropCosmeticId' }, 400)
+    const [row] = await db.insert(events).values(input).returning(eventColumns)
+    return c.json(toAdminEvent(row!), 201)
+  },
+)
+
+adminRoutes.openapi(
+  createRoute({
+    method: 'put',
+    path: '/events/{id}',
+    tags: ['Admin'],
+    summary: 'Edit a question (send every field)',
+    security,
+    request: { params: EventId, ...eventBody },
+    responses: {
+      200: eventResponse('Saved'),
+      400: errorResponse('Invalid question'),
+      401: errorResponse('Not logged in'),
+      404: errorResponse('No such question'),
+      503: errorResponse('Database is off'),
+    },
+  }),
+  async (c) => {
+    if (!db) return c.json({ error: 'database is off' }, 503)
+    const { id } = c.req.valid('param')
+    const input = c.req.valid('json')
+    if (await cosmeticMissing(input)) return c.json({ error: 'unknown dropCosmeticId' }, 400)
+    const [row] = await db
+      .update(events)
+      .set(input)
+      .where(and(eq(events.id, id), isNull(events.deletedAt)))
+      .returning(eventColumns)
+    if (!row) return c.json({ error: 'not found' }, 404)
+    return c.json(toAdminEvent(row), 200)
+  },
+)
+
+adminRoutes.openapi(
+  createRoute({
+    method: 'delete',
+    path: '/events/{id}',
+    tags: ['Admin'],
+    summary: 'Delete a question (soft delete: game history keeps it)',
+    security,
+    request: { params: EventId },
+    responses: {
+      200: {
+        description: 'Deleted',
+        content: { 'application/json': { schema: z.object({ ok: z.boolean() }) } },
+      },
+      401: errorResponse('Not logged in'),
+      404: errorResponse('No such question'),
+      503: errorResponse('Database is off'),
+    },
+  }),
+  async (c) => {
+    if (!db) return c.json({ error: 'database is off' }, 503)
+    const { id } = c.req.valid('param')
+    const [row] = await db
+      .update(events)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(events.id, id), isNull(events.deletedAt)))
+      .returning({ id: events.id })
+    if (!row) return c.json({ error: 'not found' }, 404)
+    return c.json({ ok: true }, 200)
+  },
+)
+
+// --- cosmetics (dropdown in the question form) ---------------------------------
+
+adminRoutes.openapi(
+  createRoute({
+    method: 'get',
+    path: '/cosmetics',
+    tags: ['Admin'],
+    summary: 'All cosmetics (for picking what a scam question drops)',
+    security,
+    responses: {
+      200: {
+        description: 'Cosmetics',
+        content: {
+          'application/json': {
+            schema: z.object({
+              data: z.array(
+                z.object({ id: z.number().int(), name: z.string(), category: z.string() }),
+              ),
+            }),
+          },
+        },
+      },
+      401: errorResponse('Not logged in'),
+      503: errorResponse('Database is off'),
+    },
+  }),
+  async (c) => {
+    if (!db) return c.json({ error: 'database is off' }, 503)
+    const data = await db
+      .select({ id: cosmetics.id, name: cosmetics.name, category: cosmetics.category })
+      .from(cosmetics)
+      .where(isNull(cosmetics.deletedAt))
+      .orderBy(cosmetics.id)
+    return c.json({ data }, 200)
   },
 )
 
