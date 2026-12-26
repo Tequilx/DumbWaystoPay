@@ -22,7 +22,7 @@ const security = [{ cookieAuth: [] }]
 
 // --- login (no session needed) ----------------------------------------------
 
-const Me = z.object({ email: z.string() }).openapi('AdminMe')
+const Me = z.object({ email: z.string(), role: z.enum(['admin', 'staff']) }).openapi('AdminMe')
 
 adminRoutes.use('/login', rateLimit(5))
 adminRoutes.openapi(
@@ -62,8 +62,8 @@ adminRoutes.openapi(
     if (!admin || !(await verifyPassword(password, admin.passwordHash))) {
       return c.json({ error: 'wrong email or password' }, 401)
     }
-    await startSession(c, { adminId: admin.id, email: admin.email })
-    return c.json({ email: admin.email }, 200)
+    await startSession(c, { adminId: admin.id, email: admin.email, role: admin.role })
+    return c.json({ email: admin.email, role: admin.role }, 200)
   },
 )
 
@@ -110,7 +110,7 @@ adminRoutes.openapi(
       401: errorResponse('Not logged in'),
     },
   }),
-  (c) => c.json({ email: c.get('admin').email }, 200),
+  (c) => c.json({ email: c.get('admin').email, role: c.get('admin').role }, 200),
 )
 
 // --- events (the question bank) ----------------------------------------------

@@ -9,7 +9,7 @@ import { cors } from 'hono/cors'
 import { env } from '../env.ts'
 import { adminRoutes } from './admin.ts'
 import { publicRoutes } from './public.ts'
-import { SESSION_COOKIE } from './session.ts'
+import { readSession, SESSION_COOKIE } from './session.ts'
 
 export const api = new OpenAPIHono().basePath('/api')
 
@@ -37,6 +37,13 @@ api.openAPIRegistry.registerComponent('securitySchemes', 'cookieAuth', {
   name: SESSION_COOKIE,
   description: 'Log in with POST /api/admin/login first; the browser then sends this cookie.',
 })
+// API docs are for admins only (the Laravel Gate 'viewApiDocs' equivalent).
+api.use('/openapi.json', async (c, next) => {
+  const admin = await readSession(c)
+  if (!admin) return c.json({ error: 'unauthorized' }, 401)
+  if (admin.role !== 'admin') return c.json({ error: 'forbidden' }, 403)
+  await next()
+})
 api.doc('/openapi.json', {
   openapi: '3.0.0',
   info: {
@@ -44,7 +51,7 @@ api.doc('/openapi.json', {
     version: '1.0.0',
     description:
       'Public endpoints need no login (60 requests/min per IP). Admin endpoints need ' +
-      'POST /api/admin/login first.',
+      'POST /api/admin/login first. This document is visible to role admin only.',
   },
 })
 
@@ -73,9 +80,22 @@ const docsHtml = `<!doctype html>
   </body>
 </html>`
 
+const forbiddenHtml = `<!doctype html>
+<html lang="th"><head><meta charset="utf-8" /><title>ไม่มีสิทธิ์</title></head>
+<body style="font-family: sans-serif; padding: 2rem">
+  <h1>ไม่มีสิทธิ์เปิดเอกสาร API</h1>
+  <p>เอกสาร API เปิดได้เฉพาะบัญชีที่มีสิทธิ์ admin</p>
+  <p><a href="/admin">กลับไป Back Office</a></p>
+</body></html>`
+
 /** Served by index.ts at /docs/api, outside /api so it is a normal page. */
 export const docsApp = new Hono()
-docsApp.get('/docs/api', (c) => c.html(docsHtml))
+docsApp.get('/docs/api', async (c) => {
+  const admin = await readSession(c)
+  if (!admin) return c.redirect('/login?next=/docs/api', 302)
+  if (admin.role !== 'admin') return c.html(forbiddenHtml, 403)
+  return c.html(docsHtml)
+})
 docsApp.get('/docs/api/swagger-ui.css', (c) =>
   c.body(swaggerCss, 200, { 'Content-Type': 'text/css', 'Cache-Control': 'public, max-age=86400' }),
 )

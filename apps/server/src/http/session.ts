@@ -7,24 +7,32 @@ import { env } from '../env.ts'
 export const SESSION_COOKIE = 'dwtp_admin'
 const SESSION_HOURS = 8
 
+export type AdminRole = 'admin' | 'staff'
+
 export interface AdminSession {
   adminId: string
   email: string
+  role: AdminRole
 }
 
 export async function startSession(c: Context, admin: AdminSession): Promise<void> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_HOURS * 3600
-  const token = await sign({ sub: admin.adminId, email: admin.email, exp }, env.SESSION_SECRET)
+  const token = await sign(
+    { sub: admin.adminId, email: admin.email, role: admin.role, exp },
+    env.SESSION_SECRET,
+  )
   setCookie(c, SESSION_COOKIE, token, {
     httpOnly: true,
     secure: env.NODE_ENV === 'production',
     sameSite: 'Lax',
-    path: '/api',
+    path: '/',
     maxAge: SESSION_HOURS * 3600,
   })
 }
 
 export function endSession(c: Context): void {
+  deleteCookie(c, SESSION_COOKIE, { path: '/' })
+  // Cookies from before the role change lived under /api.
   deleteCookie(c, SESSION_COOKIE, { path: '/api' })
 }
 
@@ -33,8 +41,11 @@ export async function readSession(c: Context): Promise<AdminSession | null> {
   if (!token) return null
   try {
     const payload = await verify(token, env.SESSION_SECRET, 'HS256')
-    if (typeof payload.sub !== 'string' || typeof payload.email !== 'string') return null
-    return { adminId: payload.sub, email: payload.email }
+    const { sub, email, role } = payload
+    if (typeof sub !== 'string' || typeof email !== 'string') return null
+    // Tokens from before roles existed have no role: treat as logged out.
+    if (role !== 'admin' && role !== 'staff') return null
+    return { adminId: sub, email, role }
   } catch {
     return null
   }
