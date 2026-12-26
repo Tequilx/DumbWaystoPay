@@ -1,0 +1,54 @@
+[
+  {
+    "id": 1,
+    "species": "ไรกี้ (Rikey)",
+    "originInfo": "เกิดจากรองเท้าผ้าใบรุ่นลิมิเต็ดที่ถูกวางขายแค่ 100 คู่",
+    "history": "ไรกี้ชอบวิ่งตามกระแส เห็นใครใส่รุ่นใหม่ก็อยากได้ทันที ยิ่งได้ของแรร์ยิ่งตัวโต",
+    "baseNeed": 50,
+    "form1Url": null,
+    "form2Url": null,
+    "form3Url": null,
+    "form4Url": null,
+    "eggUrl": null,
+    "cardBackText": "ไรกี้ จะตัวเล็กลงเมื่อคุณรู้ทันกลโกง"
+  },
+  {
+    "id": 2,
+    "species": "แอร์มี่ (Hermy)",
+    "originInfo": "ฟักออกมาจากกระเป๋าแบรนด์เนมใบแรกที่เจ้าของผ่อนไม่หมด",
+    "history": "แอร์มี่เชื่อว่าของแพงทำให้คนรอบตัวยอมรับ ชอบรีวิวของหรูและส่วนลดที่ดูดีเกินจริง",
+    "baseNeed": 50,
+    "form1Url": null,
+    "form2Url": null,
+    "form3Url": null,
+    "form4Url": null,
+    "eggUrl": null,
+    "cardBackText": "แอร์มี่ จะตัวเล็กลงเมื่อคุณรู้ทันกลโกง"
+  },
+  {
+    "id": 3,
+    "species": "ไอโซน (iZoney)",
+    "originInfo": "เกิดจากมือถือรุ่นใหม่ที่เปิดตัวทุกปี",
+    "history": "ไอโซนกลัวตกรุ่นเป็นที่สุด ใครเสนอเครื่องใหม่ราคาถูกผิดปกติ ไอโซนจะกดรับก่อนคิดเสมอ",
+    "baseNeed": 50,
+    "form1Url": null,
+    "form2Url": null,
+    "form3Url": null,
+    "form4Url": null,
+    "eggUrl": null,
+    "cardBackText": "ไอโซน จะตัวเล็กลงเมื่อคุณรู้ทันกลโกง"
+  },
+  {
+    "id": 4,
+    "species": "โลเร็กซ์ (Lorexy)",
+    "originInfo": "กำเนิดจากนาฬิกาหรูที่เดินช้ากว่าเวลาจริง 5 นาที",
+    "history": "โลเร็กซ์รีบร้อนอยากรวยเร็ว ชอบคำว่า 'ด่วน' และ 'วันนี้วันสุดท้าย' มากกว่าใคร",
+    "baseNeed": 50,
+    "form1Url": null,
+    "form2Url": null,
+    "form3Url": null,
+    "form4Url": null,
+    "eggUrl": null,
+    "cardBackText": "โลเร็กซ์ จะตัวเล็กลงเมื่อคุณรู้ทันกลโกง"
+  }
+]
