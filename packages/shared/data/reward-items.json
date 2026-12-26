@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "ดาบอัศวินรู้ทัน",
+    "imageUrl": null,
+    "rate": 5
+  },
+  {
+    "id": 2,
+    "name": "โล่กันมิจฉาชีพ",
+    "imageUrl": null,
+    "rate": 5
+  },
+  {
+    "id": 3,
+    "name": "แว่นส่องลิงก์ปลอม",
+    "imageUrl": null,
+    "rate": 3
+  },
+  {
+    "id": 4,
+    "name": "กระปุกออมสินทองคำ",
+    "imageUrl": null,
+    "rate": 2
+  },
+  {
+    "id": 5,
+    "name": "มงกุฎนักออม",
+    "imageUrl": null,
+    "rate": 1
+  },
+  {
+    "id": 6,
+    "name": "สติกเกอร์ขอบคุณ",
+    "imageUrl": null,
+    "rate": 8
+  }
+]

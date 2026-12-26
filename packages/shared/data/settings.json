@@ -1,0 +1,9 @@
+{
+  "startMoney": 8000,
+  "decisionSeconds": 20,
+  "callSeconds": 30,
+  "voteLimit": 30,
+  "defaultNeedStep": 10,
+  "bgmVolume": 0.6,
+  "sfxVolume": 0.8
+}

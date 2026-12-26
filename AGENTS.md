@@ -244,8 +244,10 @@ interface GameState {
 
 ### REST (Hono, prefix `/api`)
 - `GET /api/health`, `GET /api/time` (เวลาเซิร์ฟเวอร์ ใช้คำนวณ `remainingMs`)
+- `GET /api/monsters` (public, จำกัด 60 ครั้ง/นาที/IP) เอกสาร API ทั้งหมดอยู่ที่ `/docs/api` (Swagger UI) และ `/api/openapi.json` route ใหม่ให้เขียนด้วย `createRoute` ของ `@hono/zod-openapi` จะได้ขึ้นในเอกสาร
 - `GET /api/card/:token` ข้อมูลการ์ดมอนสเตอร์ (public, token เดายาก)
 - `GET /api/voter-card/:gameId/:voterId` ข้อมูลการ์ดไอเทมผู้โหวต
+- `POST /api/admin/login` (จำกัด 5 ครั้ง/นาที/IP) ได้ cookie httpOnly `dwtp_admin`, `POST /api/admin/logout`, `GET /api/admin/me` สร้างบัญชีด้วย `pnpm --filter @dwtp/server admin:create <email> <password>`
 - `/api/admin/*` ต้องล็อกอิน: `events`, `monsters`, `cosmetics`, `items`, `reward-items`, `settings`, `games`, `stats`, `POST /api/admin/stage/reset`, ไฟล์อัปโหลดผ่าน `POST /api/admin/upload`
 
 ## 8. ข้อมูลในฐานข้อมูล (Drizzle, `apps/server/src/db/schema.ts`)

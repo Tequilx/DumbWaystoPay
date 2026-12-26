@@ -6,10 +6,11 @@ import { WebSocketTransport } from '@colyseus/ws-transport'
 import { getRequestListener } from '@hono/node-server'
 import express from 'express'
 import { env } from './env.ts'
-import { api } from './http/app.ts'
+import { api, docsApp } from './http/app.ts'
 import { STAGE_ROOM, StageRoom } from './rooms/StageRoom.ts'
 
 const honoListener = getRequestListener(api.fetch)
+const docsListener = getRequestListener(docsApp.fetch)
 
 const server = new Server({
   transport: new WebSocketTransport({ pingInterval: 5000, pingMaxRetries: 3 }),
@@ -17,13 +18,16 @@ const server = new Server({
   express: (app) => {
     app.use((req, res, next) => {
       if (req.url.startsWith('/api/') || req.url === '/api') return void honoListener(req, res)
+      // API docs page; checked before the web app's SPA fallback below.
+      if (req.path === '/docs/api' || req.path.startsWith('/docs/api/'))
+        return void docsListener(req, res)
       next()
     })
     if (env.WEB_DIST_DIR) {
       const dist = path.resolve(env.WEB_DIST_DIR)
       app.use(express.static(dist))
       // SPA fallback for /ipad, /tv, /vote, /admin, /card/:token
-      app.get(/^\/(?!api\/|matchmake\/).*/, (_req, res) =>
+      app.get(/^\/(?!api\/|matchmake\/|docs\/api(?:$|\/)).*/, (_req, res) =>
         res.sendFile(path.join(dist, 'index.html')),
       )
     }

@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "name": "มงกุฎทองปลอม",
+    "category": "head",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 2,
+    "name": "หมวกเศรษฐี",
+    "category": "head",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 3,
+    "name": "แว่นกันแดดแบรนด์เนม",
+    "category": "face",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 4,
+    "name": "หน้ากากปาร์ตี้",
+    "category": "face",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 5,
+    "name": "ผ้าคลุมกำมะหยี่",
+    "category": "back",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 6,
+    "name": "ปีกทองคำ",
+    "category": "back",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 7,
+    "name": "สร้อยเพชร",
+    "category": "accessory",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 8,
+    "name": "นาฬิกาเรือนทอง",
+    "category": "accessory",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 9,
+    "name": "คทาเงินล้าน",
+    "category": "weapon",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 10,
+    "name": "แมวเหมียวขนฟู",
+    "category": "pet",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 11,
+    "name": "กองเหรียญทอง",
+    "category": "prop",
+    "imageUrl": null,
+    "positions": []
+  },
+  {
+    "id": 12,
+    "name": "พรมแดงหน้างาน",
+    "category": "rug",
+    "imageUrl": null,
+    "positions": []
+  }
+]

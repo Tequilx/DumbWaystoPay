@@ -1,0 +1,33 @@
+# Local test of the production image with its own Postgres (not Supabase).
+#   docker compose up --build
+#   docker compose exec app pnpm --filter @dwtp/server db:seed
+#   docker compose exec app pnpm --filter @dwtp/server admin:create admin@example.com <password>
+# Then open http://localhost:2567/admin and http://localhost:2567/docs/api
+services:
+  app:
+    build: .
+    ports:
+      - '2567:2567'
+    environment:
+      DATABASE_URL: postgresql://postgres:secret@db:5432/dwtp
+      KIOSK_TOKENS: dev-kiosk
+      SESSION_SECRET: local-docker-only-secret
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dwtp
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d dwtp']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
