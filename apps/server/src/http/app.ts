@@ -1,7 +1,9 @@
 // REST API (Hono). Mounted under /api on the same HTTP server as Colyseus.
 // See AGENTS.md section 7 (REST).
+import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
+import { db } from '../db/client.ts'
 import { env } from '../env.ts'
 import { adminRoutes } from './admin.ts'
 
@@ -11,7 +13,17 @@ if (env.CORS_ORIGINS.length > 0) {
   api.use('*', cors({ origin: env.CORS_ORIGINS, credentials: true }))
 }
 
-api.get('/health', (c) => c.json({ ok: true }))
+/** db: 'off' = no DATABASE_URL, 'ok' = query worked, 'error' = cannot reach the database. */
+api.get('/health', async (c) => {
+  if (!db) return c.json({ ok: true, db: 'off' })
+  try {
+    await db.execute(sql`select 1`)
+    return c.json({ ok: true, db: 'ok' })
+  } catch (err) {
+    console.error('[health] database check failed:', err)
+    return c.json({ ok: false, db: 'error' }, 503)
+  }
+})
 
 /** Server clock, so screens can compute remainingMs from state.endsAt. */
 api.get('/time', (c) => c.json({ now: Date.now() }))
