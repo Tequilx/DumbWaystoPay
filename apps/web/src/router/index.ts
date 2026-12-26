@@ -8,6 +8,7 @@ export const router = createRouter({
     { path: '/ipad', component: () => import('@/screens/ipad/IpadScreen.vue') }, // ฝน
     { path: '/tv', component: () => import('@/screens/tv/TvScreen.vue') }, // ฝน
     { path: '/vote', component: () => import('@/screens/vote/VoteScreen.vue') }, // บอย
+    { path: '/login', component: () => import('@/screens/admin/LoginScreen.vue') }, // บอย
     { path: '/admin/:pathMatch(.*)*', component: () => import('@/screens/admin/AdminScreen.vue') }, // บอย
     { path: '/card/:token', component: () => import('@/screens/card/CardScreen.vue') }, // บอย
     { path: '/dev/ui', component: () => import('@/screens/dev/DevUi.vue') }, // บอย: component gallery

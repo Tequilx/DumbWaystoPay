@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { api, ApiError } from '@/lib/api.ts'
+import { api, ApiError, type AdminMe } from '@/lib/api.ts'
 
-const emit = defineEmits<{ loggedIn: [email: string] }>()
+const emit = defineEmits<{ loggedIn: [me: AdminMe] }>()
 
 const email = ref('')
 const password = ref('')
@@ -16,7 +16,7 @@ async function submit() {
   try {
     const me = await api.login(email.value.trim(), password.value)
     password.value = ''
-    emit('loggedIn', me.email)
+    emit('loggedIn', me)
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) error.value = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
     else if (e instanceof ApiError && e.status === 429)

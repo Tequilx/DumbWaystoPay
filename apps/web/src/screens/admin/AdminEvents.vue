@@ -1,44 +1,74 @@
 <script setup lang="ts">
-// Question bank table: search (debounced 0.3 s), filters, 10 rows per page.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { api, ApiError, type AdminEvent } from '@/lib/api.ts'
+// Question bank on a PrimeVue DataTable: server-side paging (10 per page), debounced search,
+// filters, add / edit (AdminEventForm) and delete (soft delete, after a confirm).
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import Button from 'primevue/button'
+import Column from 'primevue/column'
+import DataTable, { type DataTablePageEvent } from 'primevue/datatable'
+import IconField from 'primevue/iconfield'
+import InputIcon from 'primevue/inputicon'
+import InputText from 'primevue/inputtext'
+import Select from 'primevue/select'
+import Tag from 'primevue/tag'
+import { useConfirm } from 'primevue/useconfirm'
+import { useToast } from 'primevue/usetoast'
+import { api, ApiError, type AdminCosmetic, type AdminEvent } from '@/lib/api.ts'
+import AdminEventForm from './AdminEventForm.vue'
 
 const emit = defineEmits<{ unauthorized: [] }>()
+const confirm = useConfirm()
+const toast = useToast()
 
 const rows = ref<AdminEvent[]>([])
 const total = ref(0)
 const perPage = ref(10)
 const page = ref(1)
 const search = ref('')
-const kind = ref<'' | 'scam' | 'good'>('')
-const category = ref<'' | 'message' | 'call'>('')
+const kind = ref<'scam' | 'good' | null>(null)
+const category = ref<'message' | 'call' | null>(null)
+const published = ref<'true' | 'false' | null>(null)
 const loading = ref(false)
-const error = ref('')
+const cosmetics = ref<AdminCosmetic[]>([])
 
-const lastPage = computed(() => Math.max(1, Math.ceil(total.value / perPage.value)))
-const firstRow = computed(() => (total.value === 0 ? 0 : (page.value - 1) * perPage.value + 1))
-const lastRow = computed(() => Math.min(page.value * perPage.value, total.value))
+const formOpen = ref(false)
+const editing = ref<AdminEvent | null>(null)
+
+const kindOptions = [
+  { label: 'หลอก', value: 'scam' },
+  { label: 'ดี', value: 'good' },
+]
+const categoryOptions = [
+  { label: 'ข้อความ', value: 'message' },
+  { label: 'โทร', value: 'call' },
+]
+const publishedOptions = [
+  { label: 'เผยแพร่', value: 'true' },
+  { label: 'ฉบับร่าง', value: 'false' },
+]
+
+function failed(e: unknown, what: string) {
+  if (e instanceof ApiError && e.status === 401) return emit('unauthorized')
+  toast.add({ severity: 'error', summary: what, detail: (e as Error).message, life: 5000 })
+}
 
 let requestId = 0
 async function load() {
   const id = ++requestId
   loading.value = true
-  error.value = ''
   try {
     const res = await api.adminEvents({
       search: search.value.trim() || undefined,
       page: page.value,
-      kind: kind.value || undefined,
-      category: category.value || undefined,
+      kind: kind.value ?? undefined,
+      category: category.value ?? undefined,
+      published: published.value ?? undefined,
     })
     if (id !== requestId) return // a newer search already started
     rows.value = res.data
     total.value = res.total
     perPage.value = res.perPage
   } catch (e) {
-    if (id !== requestId) return
-    if (e instanceof ApiError && e.status === 401) return emit('unauthorized')
-    error.value = `โหลดข้อมูลไม่สำเร็จ: ${(e as Error).message}`
+    if (id === requestId) failed(e, 'โหลดข้อมูลไม่สำเร็จ')
   } finally {
     if (id === requestId) loading.value = false
   }
@@ -52,103 +82,184 @@ watch(search, () => {
     void load()
   }, 300)
 })
-watch([kind, category], () => {
+watch([kind, category, published], () => {
   page.value = 1
   void load()
 })
-function goTo(p: number) {
-  page.value = Math.min(Math.max(1, p), lastPage.value)
+onBeforeUnmount(() => clearTimeout(debounce))
+
+function onPage(e: DataTablePageEvent) {
+  page.value = e.page + 1
   void load()
 }
 
-onMounted(load)
-onBeforeUnmount(() => clearTimeout(debounce))
+function openNew() {
+  editing.value = null
+  formOpen.value = true
+}
+function openEdit(row: AdminEvent) {
+  editing.value = row
+  formOpen.value = true
+}
+function saved(row: AdminEvent, isNew: boolean) {
+  formOpen.value = false
+  toast.add({
+    severity: 'success',
+    summary: isNew ? 'เพิ่มโจทย์แล้ว' : 'บันทึกแล้ว',
+    detail: row.title,
+    life: 3000,
+  })
+  void load()
+}
 
-const money = (n: number) => (n > 0 ? '+' : '') + n.toLocaleString('th-TH')
+function askDelete(row: AdminEvent) {
+  confirm.require({
+    header: 'ลบโจทย์',
+    message: `ลบ "${row.title}" ใช่ไหม โจทย์ที่เคยเล่นแล้วยังอยู่ในประวัติเกม`,
+    icon: 'pi pi-exclamation-triangle',
+    acceptProps: { label: 'ลบ', severity: 'danger' },
+    rejectProps: { label: 'ยกเลิก', severity: 'secondary', outlined: true },
+    accept: async () => {
+      try {
+        await api.deleteEvent(row.id)
+        toast.add({ severity: 'success', summary: 'ลบแล้ว', detail: row.title, life: 3000 })
+        if (rows.value.length === 1 && page.value > 1) page.value--
+        await load()
+      } catch (e) {
+        failed(e, 'ลบไม่สำเร็จ')
+      }
+    },
+  })
+}
+
+const cosmeticName = (id: number | null) =>
+  id === null ? '' : (cosmetics.value.find((c) => c.id === id)?.name ?? `#${id}`)
+const baht = (n: number) => `${n > 0 ? '+' : ''}${n.toLocaleString('th-TH')}`
+
+onMounted(async () => {
+  void load()
+  try {
+    cosmetics.value = (await api.adminCosmetics()).data
+  } catch (e) {
+    failed(e, 'โหลดรายการเครื่องแต่งกายไม่สำเร็จ')
+  }
+})
 </script>
 
 <template>
-  <section class="rounded-2xl border-4 border-ink bg-surface p-4 shadow-cartoon-lg md:p-6">
-    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <h2 class="text-3xl font-semibold">คลังโจทย์</h2>
-      <div class="flex flex-wrap gap-3">
-        <input
-          v-model="search"
-          type="search"
-          placeholder="ค้นหาข้อความโจทย์..."
-          class="w-64 rounded-xl border-2 border-ink bg-white px-4 py-2"
-        />
-        <select v-model="kind" class="rounded-xl border-2 border-ink bg-white px-3 py-2">
-          <option value="">ทุกประเภท</option>
-          <option value="scam">หลอก</option>
-          <option value="good">ดี</option>
-        </select>
-        <select v-model="category" class="rounded-xl border-2 border-ink bg-white px-3 py-2">
-          <option value="">ทุกรูปแบบ</option>
-          <option value="message">ข้อความ</option>
-          <option value="call">โทร</option>
-        </select>
-      </div>
+  <section class="rounded-2xl border-4 border-ink bg-surface p-4 md:p-6">
+    <div class="mb-4 flex flex-wrap items-center gap-3">
+      <h2 class="mr-auto text-3xl font-semibold">คลังโจทย์</h2>
+      <IconField>
+        <InputIcon class="pi pi-search" />
+        <InputText v-model="search" placeholder="ค้นหาหัวข้อโจทย์" aria-label="ค้นหาหัวข้อโจทย์" />
+      </IconField>
+      <Select
+        v-model="kind"
+        :options="kindOptions"
+        option-label="label"
+        option-value="value"
+        placeholder="ทุกชนิด"
+        show-clear
+      />
+      <Select
+        v-model="category"
+        :options="categoryOptions"
+        option-label="label"
+        option-value="value"
+        placeholder="ทุกรูปแบบ"
+        show-clear
+      />
+      <Select
+        v-model="published"
+        :options="publishedOptions"
+        option-label="label"
+        option-value="value"
+        placeholder="ทุกสถานะ"
+        show-clear
+      />
+      <Button label="เพิ่มโจทย์" icon="pi pi-plus" @click="openNew" />
     </div>
 
-    <p v-if="error" class="mb-3 text-orange-pressed">{{ error }}</p>
+    <DataTable
+      :value="rows"
+      lazy
+      paginator
+      :rows="perPage"
+      :total-records="total"
+      :first="(page - 1) * perPage"
+      :loading="loading"
+      data-key="id"
+      striped-rows
+      paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink CurrentPageReport"
+      current-page-report-template="แสดง {first}–{last} จาก {totalRecords} ข้อ"
+      @page="onPage"
+    >
+      <template #empty>ไม่พบโจทย์</template>
+      <Column header="รูป" style="width: 5rem">
+        <template #body="{ data }">
+          <img
+            v-if="data.callerImageUrl"
+            :src="data.callerImageUrl"
+            :alt="`รูปของ ${data.title}`"
+            class="h-12 w-12 rounded-lg border-2 border-ink object-cover"
+          />
+          <span v-else class="pi pi-image text-2xl text-disabled-text" aria-label="ไม่มีรูป" />
+        </template>
+      </Column>
+      <Column field="id" header="#" style="width: 4rem" />
+      <Column field="title" header="หัวข้อ" />
+      <Column header="ชนิด" style="width: 6rem">
+        <template #body="{ data }">
+          <Tag
+            :value="data.kind === 'scam' ? 'หลอก' : 'ดี'"
+            :severity="data.kind === 'scam' ? 'danger' : 'success'"
+          />
+        </template>
+      </Column>
+      <Column header="รูปแบบ" style="width: 7rem">
+        <template #body="{ data }">
+          <span :class="data.category === 'call' ? 'pi pi-phone' : 'pi pi-comment'" />
+          {{ data.category === 'call' ? 'โทร' : 'ข้อความ' }}
+        </template>
+      </Column>
+      <Column header="เงิน (บาท)" style="width: 8rem">
+        <template #body="{ data }">{{ baht(data.effectMoney) }}</template>
+      </Column>
+      <Column header="ได้ของ">
+        <template #body="{ data }">{{ cosmeticName(data.dropCosmeticId) }}</template>
+      </Column>
+      <Column header="สถานะ" style="width: 7rem">
+        <template #body="{ data }">
+          <Tag
+            :value="data.published ? 'เผยแพร่' : 'ฉบับร่าง'"
+            :severity="data.published ? 'info' : 'secondary'"
+          />
+        </template>
+      </Column>
+      <Column header="" style="width: 7rem">
+        <template #body="{ data }">
+          <div class="flex gap-1">
+            <Button icon="pi pi-pencil" text rounded aria-label="แก้ไข" @click="openEdit(data)" />
+            <Button
+              icon="pi pi-trash"
+              text
+              rounded
+              severity="danger"
+              aria-label="ลบ"
+              @click="askDelete(data)"
+            />
+          </div>
+        </template>
+      </Column>
+    </DataTable>
 
-    <div class="overflow-x-auto">
-      <table class="w-full border-collapse text-left">
-        <thead>
-          <tr class="border-b-4 border-ink">
-            <th class="p-2">รหัส</th>
-            <th class="p-2">โจทย์</th>
-            <th class="p-2">ประเภท</th>
-            <th class="p-2">รูปแบบ</th>
-            <th class="p-2 text-right">เงิน (บาท)</th>
-          </tr>
-        </thead>
-        <tbody :class="{ 'opacity-50': loading }">
-          <tr v-for="e in rows" :key="e.id" class="border-b-2 border-disabled-border align-top">
-            <td class="p-2">{{ e.id }}</td>
-            <td class="p-2">
-              {{ e.title }}
-              <span v-if="e.callerName" class="block text-sm text-disabled-text"
-                >ผู้โทร: {{ e.callerName }}</span
-              >
-            </td>
-            <td class="p-2">
-              <span
-                class="rounded-full border-2 border-ink px-3 py-0.5 text-sm whitespace-nowrap"
-                :class="e.kind === 'scam' ? 'bg-pink' : 'bg-green'"
-                >{{ e.kind === 'scam' ? 'หลอก' : 'ดี' }}</span
-              >
-            </td>
-            <td class="p-2 whitespace-nowrap">{{ e.category === 'call' ? 'โทร' : 'ข้อความ' }}</td>
-            <td class="p-2 text-right whitespace-nowrap">{{ money(e.effectMoney) }}</td>
-          </tr>
-          <tr v-if="!loading && rows.length === 0">
-            <td colspan="5" class="p-6 text-center text-disabled-text">ไม่พบโจทย์</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <span>แสดง {{ firstRow }}–{{ lastRow }} จาก {{ total }} ข้อ</span>
-      <div class="flex items-center gap-2">
-        <button
-          class="rounded-xl border-2 border-ink bg-surface px-3 py-1 shadow-cartoon hover:bg-surface-hover disabled:bg-disabled-bg disabled:text-disabled-text"
-          :disabled="page <= 1 || loading"
-          @click="goTo(page - 1)"
-        >
-          ก่อนหน้า
-        </button>
-        <span>หน้า {{ page }} / {{ lastPage }}</span>
-        <button
-          class="rounded-xl border-2 border-ink bg-surface px-3 py-1 shadow-cartoon hover:bg-surface-hover disabled:bg-disabled-bg disabled:text-disabled-text"
-          :disabled="page >= lastPage || loading"
-          @click="goTo(page + 1)"
-        >
-          ถัดไป
-        </button>
-      </div>
-    </div>
+    <AdminEventForm
+      v-model:visible="formOpen"
+      :event="editing"
+      :cosmetics="cosmetics"
+      @saved="saved"
+      @unauthorized="emit('unauthorized')"
+    />
   </section>
 </template>

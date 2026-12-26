@@ -1,30 +1,41 @@
 <script setup lang="ts">
-// Owner: บอย (UI) + Kaiwhan (API). Simple working version for the course lab:
-// login gate + question bank table. บอย can restyle it with components/ui later.
-// Back Office uses REST through lib/api.ts only.
-import { onMounted, ref } from 'vue'
-import { api, ApiError } from '@/lib/api.ts'
-import AdminLogin from './AdminLogin.vue'
+// Owner: บอย (UI) + Kaiwhan (API). Course-lab version on PrimeVue: question bank CRUD.
+// Not logged in -> /login. Back Office talks to the server through lib/api.ts only.
+import { getCurrentInstance, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import Button from 'primevue/button'
+import ConfirmDialog from 'primevue/confirmdialog'
+import Tag from 'primevue/tag'
+import Toast from 'primevue/toast'
+import { useToast } from 'primevue/usetoast'
+import { api, ApiError, type AdminMe } from '@/lib/api.ts'
 import AdminEvents from './AdminEvents.vue'
+import { installPrimeVue } from './primevue.ts'
 
-const email = ref<string | null>(null)
-const checking = ref(true)
-const resetStatus = ref('')
+// Before useToast(): the toast and confirm services come from this install.
+installPrimeVue(getCurrentInstance()!.appContext.app)
+
+const router = useRouter()
+const toast = useToast()
+const me = ref<AdminMe | null>(null)
 const resetting = ref(false)
+
+function toLogin() {
+  void router.replace('/login?next=/admin')
+}
 
 onMounted(async () => {
   try {
-    email.value = (await api.me()).email
+    me.value = await api.me()
   } catch (e) {
-    if (!(e instanceof ApiError && e.status === 401)) console.error(e)
-  } finally {
-    checking.value = false
+    if (e instanceof ApiError && e.status === 401) return toLogin()
+    toast.add({ severity: 'error', summary: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้', detail: (e as Error).message })
   }
 })
 
 async function logout() {
   await api.logout().catch(() => undefined)
-  email.value = null
+  toLogin()
 }
 
 async function resetStage() {
@@ -32,9 +43,9 @@ async function resetStage() {
   resetting.value = true
   try {
     await api.resetStage()
-    resetStatus.value = 'รีเซ็ตเกมแล้ว'
+    toast.add({ severity: 'success', summary: 'รีเซ็ตเกมแล้ว', life: 3000 })
   } catch (e) {
-    resetStatus.value = `รีเซ็ตไม่สำเร็จ: ${(e as Error).message}`
+    toast.add({ severity: 'error', summary: 'รีเซ็ตไม่สำเร็จ', detail: (e as Error).message })
   } finally {
     resetting.value = false
   }
@@ -43,37 +54,34 @@ async function resetStage() {
 
 <template>
   <main class="min-h-screen bg-bg p-6 font-body text-ink md:p-10">
-    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <Toast />
+    <ConfirmDialog />
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
       <h1 class="font-logo text-4xl md:text-5xl">Back Office</h1>
-      <div v-if="email" class="flex flex-wrap items-center gap-3">
-        <span class="text-lg">{{ email }}</span>
-        <a
-          href="/docs/api"
-          target="_blank"
-          class="rounded-xl border-2 border-ink bg-surface px-4 py-2 shadow-cartoon hover:bg-surface-hover"
-          >เอกสาร API</a
-        >
-        <button
-          class="rounded-xl border-2 border-ink bg-orange px-4 py-2 shadow-cartoon hover:bg-orange-hover disabled:bg-disabled-bg disabled:text-disabled-text"
-          :disabled="resetting"
+      <div v-if="me" class="flex flex-wrap items-center gap-3">
+        <span class="text-lg">{{ me.email }}</span>
+        <Tag :value="me.role" :severity="me.role === 'admin' ? 'info' : 'secondary'" />
+        <a v-if="me.role === 'admin'" href="/docs/api" target="_blank">
+          <Button label="เอกสาร API" icon="pi pi-book" severity="secondary" outlined />
+        </a>
+        <Button
+          label="รีเซ็ตเกม"
+          icon="pi pi-refresh"
+          severity="warn"
+          :loading="resetting"
           @click="resetStage"
-        >
-          รีเซ็ตเกม
-        </button>
-        <button
-          class="rounded-xl border-2 border-ink bg-surface px-4 py-2 shadow-cartoon hover:bg-surface-hover"
+        />
+        <Button
+          label="ออกจากระบบ"
+          icon="pi pi-sign-out"
+          severity="secondary"
+          text
           @click="logout"
-        >
-          ออกจากระบบ
-        </button>
+        />
       </div>
     </header>
 
-    <p v-if="checking" class="text-xl">กำลังตรวจสอบการเข้าสู่ระบบ...</p>
-    <AdminLogin v-else-if="!email" @logged-in="email = $event" />
-    <template v-else>
-      <p v-if="resetStatus" class="mb-4">{{ resetStatus }}</p>
-      <AdminEvents @unauthorized="email = null" />
-    </template>
+    <p v-if="!me" class="text-xl">กำลังตรวจสอบการเข้าสู่ระบบ...</p>
+    <AdminEvents v-else @unauthorized="toLogin" />
   </main>
 </template>

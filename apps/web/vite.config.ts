@@ -11,6 +11,6 @@ export default defineConfig({
   server: {
     port: 5173,
     // Dev: REST goes through Vite so a single tunnel URL works on phones.
-    proxy: { '/api': 'http://localhost:2567' },
+    proxy: { '/api': 'http://localhost:2567', '/docs/api': 'http://localhost:2567' },
   },
 })
