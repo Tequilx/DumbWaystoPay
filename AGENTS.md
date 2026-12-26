@@ -244,11 +244,11 @@ interface GameState {
 
 ### REST (Hono, prefix `/api`)
 - `GET /api/health`, `GET /api/time` (เวลาเซิร์ฟเวอร์ ใช้คำนวณ `remainingMs`)
-- `GET /api/monsters` (public, จำกัด 60 ครั้ง/นาที/IP) เอกสาร API ทั้งหมดอยู่ที่ `/docs/api` (Swagger UI) และ `/api/openapi.json` route ใหม่ให้เขียนด้วย `createRoute` ของ `@hono/zod-openapi` จะได้ขึ้นในเอกสาร
+- `GET /api/monsters` และ `GET /api/events` (public, จำกัด 60 ครั้ง/นาที/IP; `events` ส่งเฉพาะโจทย์ที่ `published` และมีแค่ id, title, category ไม่มีเฉลย) เอกสาร API ทั้งหมดอยู่ที่ `/docs/api` (Swagger UI) และ `/api/openapi.json` เปิดได้เฉพาะบัญชี role `admin` (ยังไม่ล็อกอินเด้งไป `/login`) route ใหม่ให้เขียนด้วย `createRoute` ของ `@hono/zod-openapi` จะได้ขึ้นในเอกสาร
 - `GET /api/card/:token` ข้อมูลการ์ดมอนสเตอร์ (public, token เดายาก)
 - `GET /api/voter-card/:gameId/:voterId` ข้อมูลการ์ดไอเทมผู้โหวต
-- `POST /api/admin/login` (จำกัด 5 ครั้ง/นาที/IP) ได้ cookie httpOnly `dwtp_admin`, `POST /api/admin/logout`, `GET /api/admin/me` สร้างบัญชีด้วย `pnpm --filter @dwtp/server admin:create <email> <password>`
-- `/api/admin/*` ต้องล็อกอิน: `events`, `monsters`, `cosmetics`, `items`, `reward-items`, `settings`, `games`, `stats`, `POST /api/admin/stage/reset`, ไฟล์อัปโหลดผ่าน `POST /api/admin/upload`
+- `POST /api/admin/login` (จำกัด 5 ครั้ง/นาที/IP) ได้ cookie httpOnly `dwtp_admin` (path `/`), `POST /api/admin/logout`, `GET /api/admin/me` (`{ email, role }`) สร้างบัญชีด้วย `pnpm --filter @dwtp/server admin:create <email> <password> [admin|staff]` หน้าเว็บล็อกอินคือ `/login?next=<path>`
+- `/api/admin/*` ต้องล็อกอิน: `events` (GET ค้นหา/กรอง/หน้าละ 10, POST, PUT `/:id`, DELETE `/:id` แบบ soft delete), `cosmetics` (GET มีแล้ว), `monsters`, `cosmetics`, `items`, `reward-items`, `settings`, `games`, `stats`, `POST /api/admin/stage/reset`, ไฟล์อัปโหลดผ่าน `POST /api/admin/upload` (multipart `file`, png/jpeg/webp/gif ≤ 5 MB → `{ url }` ใน Supabase Storage)
 
 ## 8. ข้อมูลในฐานข้อมูล (Drizzle, `apps/server/src/db/schema.ts`)
 
@@ -265,7 +265,7 @@ interface GameState {
 | `desire_items` | id, name, imageUrl, monsterId (ของ 1 ชิ้น = มอนสเตอร์ 1 ตัว), sortOrder, deletedAt (ของ 4 อย่าง: รองเท้า Rike, กระเป๋า Hermes, มือถือ iZone, นาฬิกา LOREX) |
 | `cosmetics` | id, name, category (8 หมวด), imageUrl, deletedAt |
 | `cosmetic_positions` | id, cosmeticId, monsterId, form (1–4), x, y (สัดส่วน 0–1 ของ canvas มอนสเตอร์), scale, rotation (unique cosmeticId+monsterId+form, ไม่มีแถว = ใช้ตำแหน่งกลางของหมวด) |
-| `events` | id, title, kind (`scam`/`good`), category (`message`/`call`), effectMoney (ติดลบ = เสียเงิน), effectNeed (null = defaultNeedStep), dropCosmeticId (ต้องมีเมื่อ scam, ว่างเมื่อ good), callerName, callerImageUrl, audioUrl, deletedAt (เบอร์คนโทร mock ฝั่งหน้าบ้าน ไม่เก็บใน DB) |
+| `events` | id, title, kind (`scam`/`good`), category (`message`/`call`), effectMoney (ติดลบ = เสียเงิน), effectNeed (null = defaultNeedStep), dropCosmeticId (ต้องมีเมื่อ scam, ว่างเมื่อ good), callerName, callerImageUrl, audioUrl, published (false = ฉบับร่าง ไม่ถูกสุ่มเข้าเกม), deletedAt (เบอร์คนโทร mock ฝั่งหน้าบ้าน ไม่เก็บใน DB) |
 | `reward_items` | id, name, imageUrl, rate (อัตราออก ยิ่งมากยิ่งออกบ่อย), deletedAt |
 
 **กลุ่ม B: ข้อมูลที่เกิดระหว่างเล่น (เซิร์ฟเวอร์เขียนเอง)**
@@ -283,7 +283,7 @@ interface GameState {
 | ตาราง | ฟิลด์หลัก |
 | --- | --- |
 | `kiosks` | id, name, tokenHash (เก็บแค่ hash), revokedAt |
-| `admins` | id, email, passwordHash |
+| `admins` | id, email, passwordHash, role (`admin` เปิด /docs/api ได้, `staff` ใช้ Back Office อย่างเดียว) |
 
 อิโมจิไม่เก็บลงฐานข้อมูล ส่งผ่านห้องเกมไป TV อย่างเดียว ลำดับชั้นการวาดเครื่องแต่งกายกำหนดตามหมวดใน `packages/shared` ไม่เก็บใน DB
 
