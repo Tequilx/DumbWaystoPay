@@ -1,5 +1,5 @@
 {
-  "id": "dfadaf27-ce63-46c5-891e-5f9a2edede12",
+  "id": "79f00b69-81a1-4807-ac16-3aca0e65bbc6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -33,6 +33,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -55,15 +62,32 @@
       "name": "cosmetic_positions",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "cosmetic_positions_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
         "cosmetic_id": {
           "name": "cosmetic_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
         "monster_id": {
           "name": "monster_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -136,9 +160,11 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "cosmetic_positions_cosmetic_id_monster_id_form_pk": {
-          "name": "cosmetic_positions_cosmetic_id_monster_id_form_pk",
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "cosmetic_positions_cosmetic_id_monster_id_form_unique": {
+          "name": "cosmetic_positions_cosmetic_id_monster_id_form_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "cosmetic_id",
             "monster_id",
@@ -146,7 +172,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
         "cosmetic_positions_form_range": {
@@ -166,9 +191,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "cosmetics_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
         },
         "name": {
           "name": "name",
@@ -196,6 +232,13 @@
           "notNull": true,
           "default": "now()"
         },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamp with time zone",
@@ -217,9 +260,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "desire_items_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
         },
         "name": {
           "name": "name",
@@ -235,7 +289,7 @@
         },
         "monster_id": {
           "name": "monster_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -248,6 +302,13 @@
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -288,9 +349,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "events_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
         },
         "title": {
           "name": "title",
@@ -327,18 +399,12 @@
         },
         "drop_cosmetic_id": {
           "name": "drop_cosmetic_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
         "caller_name": {
           "name": "caller_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "caller_number": {
-          "name": "caller_number",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -357,6 +423,13 @@
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -427,7 +500,7 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
@@ -469,6 +542,13 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -552,13 +632,13 @@
         },
         "desire_item_id": {
           "name": "desire_item_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
         "monster_id": {
           "name": "monster_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
@@ -606,14 +686,34 @@
           "primaryKey": false,
           "notNull": false
         },
+        "capture_screen_url": {
+          "name": "capture_screen_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "card_token": {
           "name": "card_token",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
+        "aborted": {
+          "name": "aborted",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "started_at": {
           "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -624,13 +724,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "aborted": {
-          "name": "aborted",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {},
@@ -728,6 +821,13 @@
           "notNull": true,
           "default": "now()"
         },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
         "revoked_at": {
           "name": "revoked_at",
           "type": "timestamp with time zone",
@@ -757,9 +857,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "monsters_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
         },
         "species": {
           "name": "species",
@@ -832,6 +943,13 @@
           "notNull": true,
           "default": "now()"
         },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamp with time zone",
@@ -858,9 +976,20 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "reward_items_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
         },
         "name": {
           "name": "name",
@@ -874,15 +1003,22 @@
           "primaryKey": false,
           "notNull": false
         },
-        "weight": {
-          "name": "weight",
-          "type": "integer",
+        "rate": {
+          "name": "rate",
+          "type": "real",
           "primaryKey": false,
           "notNull": true,
           "default": 1
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -901,9 +1037,9 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "reward_items_weight_non_negative": {
-          "name": "reward_items_weight_non_negative",
-          "value": "\"reward_items\".\"weight\" >= 0"
+        "reward_items_rate_positive": {
+          "name": "reward_items_rate_positive",
+          "value": "\"reward_items\".\"rate\" > 0"
         }
       },
       "isRLSEnabled": false
@@ -981,13 +1117,39 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "settings_single_row": {
+          "name": "settings_single_row",
+          "value": "\"settings\".\"id\" = 1"
+        },
+        "settings_volume_range": {
+          "name": "settings_volume_range",
+          "value": "\"settings\".\"bgm_volume\" between 0 and 1 and \"settings\".\"sfx_volume\" between 0 and 1"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.voter_rewards": {
       "name": "voter_rewards",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "voter_rewards_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
         "voter_id": {
           "name": "voter_id",
           "type": "uuid",
@@ -1002,12 +1164,19 @@
         },
         "reward_item_id": {
           "name": "reward_item_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -1056,16 +1225,17 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "voter_rewards_voter_id_game_id_pk": {
-          "name": "voter_rewards_voter_id_game_id_pk",
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "voter_rewards_voter_id_game_id_unique": {
+          "name": "voter_rewards_voter_id_game_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "voter_id",
             "game_id"
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -1099,6 +1269,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -1127,6 +1304,23 @@
       "name": "votes",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "identity": {
+            "type": "byDefault",
+            "name": "votes_id_seq",
+            "schema": "public",
+            "increment": "1",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "cache": "1",
+            "cycle": false
+          }
+        },
         "voter_id": {
           "name": "voter_id",
           "type": "uuid",
@@ -1147,12 +1341,19 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -1201,9 +1402,11 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "votes_voter_id_game_id_round_event_id_pk": {
-          "name": "votes_voter_id_game_id_round_event_id_pk",
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "votes_voter_id_game_id_round_event_id_unique": {
+          "name": "votes_voter_id_game_id_round_event_id_unique",
+          "nullsNotDistinct": false,
           "columns": [
             "voter_id",
             "game_id",
@@ -1212,7 +1415,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
         "votes_round_range": {
