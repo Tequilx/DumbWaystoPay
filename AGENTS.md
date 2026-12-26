@@ -250,21 +250,40 @@ interface GameState {
 
 ## 8. ข้อมูลในฐานข้อมูล (Drizzle, `apps/server/src/db/schema.ts`)
 
+รายละเอียดเต็มอยู่ในเอกสาร "แผนฐานข้อมูลและไฟล์ JSON กลาง" และหน้า Backend ใน FigJam (`s7V3ieD7t41LKOJTKotUzd` node 77:694) มีทั้งหมด 14 ตาราง
+
+รหัส: ตารางเนื้อหาเกม (กลุ่ม A) ใช้ **text id อ่านออก** เช่น `mon-rike`, `item-rike`, `cos-head-crown`, `evt-msg-scam-01`, `reward-knight-sword` และชื่อไฟล์รูปใช้ชื่อเดียวกับรหัส ตารางที่เกิดระหว่างเล่น (กลุ่ม B) ใช้ UUID: ผู้เล่นใหม่ทุกคนได้แถว `games` ใหม่ พร้อม id และ `cardToken` ใหม่เสมอ
+
+**กลุ่ม A: เนื้อหาเกม (แก้ใน Back Office)**
+
 | ตาราง | ฟิลด์หลัก |
 | --- | --- |
 | `settings` (1 แถว) | startMoney 8000, decisionSeconds, callSeconds, voteLimit, defaultNeedStep 10, bgmVolume, sfxVolume |
-| `desire_items` | id, name, imageUrl, monsterId (ของ 4 อย่าง: รองเท้า Rike, กระเป๋า Hermes, มือถือ iZone, นาฬิกา LOREX) |
-| `monsters` | id, species, originInfo, history, baseNeed, form1Url–form4Url, eggUrl, deletedAt |
+| `monsters` | id, species, originInfo, history, baseNeed (0–100, ค่าเริ่ม 50), form1Url–form4Url, eggUrl, cardBackText, deletedAt |
+| `desire_items` | id, name, imageUrl, monsterId (ของ 1 ชิ้น = มอนสเตอร์ 1 ตัว), sortOrder, deletedAt (ของ 4 อย่าง: รองเท้า Rike, กระเป๋า Hermes, มือถือ iZone, นาฬิกา LOREX) |
 | `cosmetics` | id, name, category (8 หมวด), imageUrl, deletedAt |
-| `events` | id, title, kind (`scam`/`good`), category (`message`/`call`), effectMoney, effectNeed (null = 10), dropCosmeticId, callerName, callerNumber, audioUrl, deletedAt |
-| `games` | id, kioskId, desireItemId, monsterId, monsterName, roundTypes, money, need, form, cosmeticIds, result, cardToken, startedAt, endedAt, aborted |
-| `game_events` | gameId, round, index, eventId, source (`vote`/`random`), decision, byTimeout, balanceAfter, needAfter, decidedAt |
+| `cosmetic_positions` | cosmeticId, monsterId, form (1–4), x, y (สัดส่วน 0–1 ของ canvas มอนสเตอร์), scale, rotation (unique cosmeticId+monsterId+form, ไม่มีแถว = ใช้ตำแหน่งกลางของหมวด) |
+| `events` | id, title, kind (`scam`/`good`), category (`message`/`call`), effectMoney (ติดลบ = เสียเงิน), effectNeed (null = defaultNeedStep), dropCosmeticId (ต้องมีเมื่อ scam, ว่างเมื่อ good), callerName, callerNumber, callerImageUrl, audioUrl, deletedAt |
+| `reward_items` | id, name, imageUrl, weight (อัตราออก), deletedAt |
+
+**กลุ่ม B: ข้อมูลที่เกิดระหว่างเล่น (เซิร์ฟเวอร์เขียนเอง)**
+
+| ตาราง | ฟิลด์หลัก |
+| --- | --- |
+| `games` (1 แถว = 1 ผู้เล่น) | id, kioskId, desireItemId, monsterId, monsterName, roundTypes, money, need, form, cosmeticIds, result (`win`/`lose`/`special`, null = ยังเล่นอยู่), aborted, cardToken, startedAt, endedAt |
+| `game_events` | id, gameId, round (1–5), index (0–2), eventId, source (`vote`/`random`), decision, byTimeout, balanceAfter, needAfter, decidedAt (unique gameId+round+index และ gameId+eventId) |
 | `voters` | id, gameId (null = รอเกมถัดไป), name, joinedAt |
-| `votes` | voterId, gameId, round, eventId (unique voterId+gameId+round+eventId) |
-| `reward_items` | id, name, imageUrl, weight (อัตราออก) |
-| `voter_rewards` | voterId, gameId, rewardItemId (unique voterId+gameId) |
+| `votes` (1 แถว = 1 ตัวเลือกที่โหวต ไม่เก็บยอดรวม) | voterId, gameId, round (2–5), eventId, createdAt (unique voterId+gameId+round+eventId) |
+| `voter_rewards` | voterId, gameId, rewardItemId, createdAt (unique voterId+gameId) |
+
+**กลุ่ม C: ระบบ**
+
+| ตาราง | ฟิลด์หลัก |
+| --- | --- |
+| `kiosks` | id, name, tokenHash (เก็บแค่ hash), revokedAt |
 | `admins` | id, email, passwordHash |
-| `kiosks` | id, tokenHash, name, revokedAt |
+
+อิโมจิไม่เก็บลงฐานข้อมูล ส่งผ่านห้องเกมไป TV อย่างเดียว ลำดับชั้นการวาดเครื่องแต่งกายกำหนดตามหมวดใน `packages/shared` ไม่เก็บใน DB
 
 หมวดเครื่องแต่งกาย 8 หมวด: `head` หัว, `face` หน้า, `back` หลัง, `accessory` เครื่องประดับ, `weapon` อาวุธถือ, `pet` สัตว์เลี้ยง, `prop` ฉากประกอบ, `rug` พรม
 

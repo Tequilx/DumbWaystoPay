@@ -1,7 +1,15 @@
 // Database schema (Drizzle + Supabase Postgres). See AGENTS.md section 8.
 // After editing: pnpm --filter @dwtp/server db:generate, then db:migrate.
+//
+// Content tables (monsters, desire_items, cosmetics, cosmetic_positions, events,
+// reward_items) use readable text ids such as `mon-rike` or `evt-msg-scam-01`, so
+// the shared JSON files can reference each other and asset file names match ids.
+// Runtime tables (games, game_events, voters, ...) use UUIDs: every new player
+// gets a new games row with a new id and card token.
+import { sql } from 'drizzle-orm'
 import {
   boolean,
+  check,
   integer,
   jsonb,
   pgEnum,
@@ -38,27 +46,36 @@ export const settings = pgTable('settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
-export const monsters = pgTable('monsters', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  species: text('species').notNull(),
-  originInfo: text('origin_info').notNull().default(''),
-  history: text('history').notNull().default(''),
-  baseNeed: integer('base_need').notNull().default(50),
-  form1Url: text('form1_url'),
-  form2Url: text('form2_url'),
-  form3Url: text('form3_url'),
-  form4Url: text('form4_url'),
-  eggUrl: text('egg_url'),
-  createdAt: createdAt(),
-  deletedAt: deletedAt(),
-})
+export const monsters = pgTable(
+  'monsters',
+  {
+    /** e.g. mon-rike */
+    id: text('id').primaryKey(),
+    species: text('species').notNull(),
+    originInfo: text('origin_info').notNull().default(''),
+    history: text('history').notNull().default(''),
+    baseNeed: integer('base_need').notNull().default(50),
+    form1Url: text('form1_url'),
+    form2Url: text('form2_url'),
+    form3Url: text('form3_url'),
+    form4Url: text('form4_url'),
+    eggUrl: text('egg_url'),
+    /** Text on the back of the monster card; editable in Back Office. */
+    cardBackText: text('card_back_text').notNull().default(''),
+    createdAt: createdAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [check('monsters_base_need_range', sql`${t.baseNeed} between 0 and 100`)],
+)
 
 /** The 4 things the player can want: Rike shoes, Hermes bag, iZone phone, LOREX watch. */
 export const desireItems = pgTable('desire_items', {
-  id: uuid('id').primaryKey().defaultRandom(),
+  /** e.g. item-rike */
+  id: text('id').primaryKey(),
   name: text('name').notNull(),
   imageUrl: text('image_url'),
-  monsterId: uuid('monster_id')
+  /** The monster egg this item gives (one item = one monster). */
+  monsterId: text('monster_id')
     .notNull()
     .references(() => monsters.id),
   sortOrder: integer('sort_order').notNull().default(0),
@@ -67,7 +84,8 @@ export const desireItems = pgTable('desire_items', {
 })
 
 export const cosmetics = pgTable('cosmetics', {
-  id: uuid('id').primaryKey().defaultRandom(),
+  /** e.g. cos-head-crown */
+  id: text('id').primaryKey(),
   name: text('name').notNull(),
   category: cosmeticCategory('category').notNull(),
   imageUrl: text('image_url'),
@@ -75,23 +93,68 @@ export const cosmetics = pgTable('cosmetics', {
   deletedAt: deletedAt(),
 })
 
-export const events = pgTable('events', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  title: text('title').notNull(),
-  kind: eventKind('kind').notNull(),
-  category: eventCategory('category').notNull(),
-  /** Signed baht amount applied on accept. */
-  effectMoney: integer('effect_money').notNull().default(0),
-  /** Need step for this event; null = settings.defaultNeedStep. */
-  effectNeed: integer('effect_need'),
-  /** Required for scam events (validated in the admin API). */
-  dropCosmeticId: uuid('drop_cosmetic_id').references(() => cosmetics.id),
-  callerName: text('caller_name'),
-  callerNumber: text('caller_number'),
-  audioUrl: text('audio_url'),
-  createdAt: createdAt(),
-  deletedAt: deletedAt(),
-})
+/**
+ * Where a cosmetic sits on a given monster form. The same piece lands in different
+ * places on each monster, so positions are stored per (cosmetic, monster, form).
+ * x/y are fractions (0-1) of the monster canvas so they work at any screen size.
+ * No row = fall back to the category default (in packages/shared).
+ * Draw order comes from the cosmetic category, not from this table.
+ */
+export const cosmeticPositions = pgTable(
+  'cosmetic_positions',
+  {
+    cosmeticId: text('cosmetic_id')
+      .notNull()
+      .references(() => cosmetics.id),
+    monsterId: text('monster_id')
+      .notNull()
+      .references(() => monsters.id),
+    form: integer('form').notNull(),
+    x: real('x').notNull(),
+    y: real('y').notNull(),
+    scale: real('scale').notNull().default(1),
+    /** Degrees, clockwise. */
+    rotation: real('rotation').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.cosmeticId, t.monsterId, t.form] }),
+    check('cosmetic_positions_form_range', sql`${t.form} between 1 and 4`),
+    check('cosmetic_positions_scale_positive', sql`${t.scale} > 0`),
+  ],
+)
+
+export const events = pgTable(
+  'events',
+  {
+    /** e.g. evt-msg-scam-01 */
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    kind: eventKind('kind').notNull(),
+    category: eventCategory('category').notNull(),
+    /** Signed baht amount applied on accept. */
+    effectMoney: integer('effect_money').notNull().default(0),
+    /** Need step for this event; null = settings.defaultNeedStep. */
+    effectNeed: integer('effect_need'),
+    /** Required for scam events, empty for good events. */
+    dropCosmeticId: text('drop_cosmetic_id').references(() => cosmetics.id),
+    /** Call events only. */
+    callerName: text('caller_name'),
+    callerNumber: text('caller_number'),
+    /** Caller photo or logo on the incoming-call screen. */
+    callerImageUrl: text('caller_image_url'),
+    audioUrl: text('audio_url'),
+    createdAt: createdAt(),
+    /** Soft delete only: played events are referenced by game history. */
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    check(
+      'events_drop_cosmetic_by_kind',
+      sql`(${t.kind} = 'scam' and ${t.dropCosmeticId} is not null) or (${t.kind} = 'good' and ${t.dropCosmeticId} is null)`,
+    ),
+  ],
+)
 
 export const kiosks = pgTable('kiosks', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -102,25 +165,33 @@ export const kiosks = pgTable('kiosks', {
   revokedAt: timestamp('revoked_at', { withTimezone: true }),
 })
 
-export const games = pgTable('games', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  kioskId: uuid('kiosk_id').references(() => kiosks.id),
-  desireItemId: uuid('desire_item_id').references(() => desireItems.id),
-  monsterId: uuid('monster_id').references(() => monsters.id),
-  monsterName: text('monster_name'),
-  roundTypes: jsonb('round_types').$type<RoundType[]>().notNull(),
-  money: integer('money').notNull(),
-  need: integer('need').notNull(),
-  form: integer('form').notNull(),
-  cosmeticIds: jsonb('cosmetic_ids').$type<string[]>().notNull().default([]),
-  result: endingResult('result'),
-  /** Hard-to-guess token for /card/:token. */
-  cardToken: text('card_token').unique(),
-  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
-  endedAt: timestamp('ended_at', { withTimezone: true }),
-  /** Set when staff reset the game or it timed out. */
-  aborted: boolean('aborted').notNull().default(false),
-})
+export const games = pgTable(
+  'games',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    kioskId: uuid('kiosk_id').references(() => kiosks.id),
+    desireItemId: text('desire_item_id').references(() => desireItems.id),
+    monsterId: text('monster_id').references(() => monsters.id),
+    monsterName: text('monster_name'),
+    roundTypes: jsonb('round_types').$type<RoundType[]>().notNull(),
+    money: integer('money').notNull(),
+    need: integer('need').notNull(),
+    form: integer('form').notNull(),
+    cosmeticIds: jsonb('cosmetic_ids').$type<string[]>().notNull().default([]),
+    /** null = still playing (or aborted). */
+    result: endingResult('result'),
+    /** Hard-to-guess token for /card/:token. */
+    cardToken: text('card_token').unique(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    /** Set when staff reset the game or it timed out; excluded from stats. */
+    aborted: boolean('aborted').notNull().default(false),
+  },
+  (t) => [
+    check('games_need_range', sql`${t.need} between 0 and 100`),
+    check('games_form_range', sql`${t.form} between 1 and 4`),
+  ],
+)
 
 /** Every event shown to the player and how it was decided. */
 export const gameEvents = pgTable(
@@ -132,7 +203,7 @@ export const gameEvents = pgTable(
       .references(() => games.id),
     round: integer('round').notNull(),
     index: integer('index').notNull(),
-    eventId: uuid('event_id')
+    eventId: text('event_id')
       .notNull()
       .references(() => events.id),
     source: eventSource('source').notNull(),
@@ -142,7 +213,12 @@ export const gameEvents = pgTable(
     needAfter: integer('need_after'),
     decidedAt: timestamp('decided_at', { withTimezone: true }),
   },
-  (t) => [unique().on(t.gameId, t.round, t.index)],
+  (t) => [
+    unique().on(t.gameId, t.round, t.index),
+    unique().on(t.gameId, t.eventId),
+    check('game_events_round_range', sql`${t.round} between 1 and 5`),
+    check('game_events_index_range', sql`${t.index} between 0 and 2`),
+  ],
 )
 
 export const voters = pgTable('voters', {
@@ -162,24 +238,33 @@ export const votes = pgTable(
     gameId: uuid('game_id')
       .notNull()
       .references(() => games.id),
+    /** Voters vote one round ahead, so only rounds 2-5. */
     round: integer('round').notNull(),
-    eventId: uuid('event_id')
+    eventId: text('event_id')
       .notNull()
       .references(() => events.id),
     createdAt: createdAt(),
   },
-  (t) => [primaryKey({ columns: [t.voterId, t.gameId, t.round, t.eventId] })],
+  (t) => [
+    primaryKey({ columns: [t.voterId, t.gameId, t.round, t.eventId] }),
+    check('votes_round_range', sql`${t.round} between 2 and 5`),
+  ],
 )
 
-export const rewardItems = pgTable('reward_items', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
-  imageUrl: text('image_url'),
-  /** Relative drop weight. */
-  weight: integer('weight').notNull().default(1),
-  createdAt: createdAt(),
-  deletedAt: deletedAt(),
-})
+export const rewardItems = pgTable(
+  'reward_items',
+  {
+    /** e.g. reward-knight-sword */
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    imageUrl: text('image_url'),
+    /** Relative drop weight. */
+    weight: integer('weight').notNull().default(1),
+    createdAt: createdAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [check('reward_items_weight_non_negative', sql`${t.weight} >= 0`)],
+)
 
 export const voterRewards = pgTable(
   'voter_rewards',
@@ -190,7 +275,7 @@ export const voterRewards = pgTable(
     gameId: uuid('game_id')
       .notNull()
       .references(() => games.id),
-    rewardItemId: uuid('reward_item_id')
+    rewardItemId: text('reward_item_id')
       .notNull()
       .references(() => rewardItems.id),
     createdAt: createdAt(),

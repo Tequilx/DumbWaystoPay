@@ -1,5 +1,5 @@
 {
-  "id": "be109ab0-afa4-44b0-bb77-24fd23963eb7",
+  "id": "dfadaf27-ce63-46c5-891e-5f9a2edede12",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -51,16 +51,124 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.cosmetic_positions": {
+      "name": "cosmetic_positions",
+      "schema": "",
+      "columns": {
+        "cosmetic_id": {
+          "name": "cosmetic_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monster_id": {
+          "name": "monster_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "form": {
+          "name": "form",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "x": {
+          "name": "x",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "y": {
+          "name": "y",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scale": {
+          "name": "scale",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "rotation": {
+          "name": "rotation",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cosmetic_positions_cosmetic_id_cosmetics_id_fk": {
+          "name": "cosmetic_positions_cosmetic_id_cosmetics_id_fk",
+          "tableFrom": "cosmetic_positions",
+          "tableTo": "cosmetics",
+          "columnsFrom": [
+            "cosmetic_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "cosmetic_positions_monster_id_monsters_id_fk": {
+          "name": "cosmetic_positions_monster_id_monsters_id_fk",
+          "tableFrom": "cosmetic_positions",
+          "tableTo": "monsters",
+          "columnsFrom": [
+            "monster_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cosmetic_positions_cosmetic_id_monster_id_form_pk": {
+          "name": "cosmetic_positions_cosmetic_id_monster_id_form_pk",
+          "columns": [
+            "cosmetic_id",
+            "monster_id",
+            "form"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "cosmetic_positions_form_range": {
+          "name": "cosmetic_positions_form_range",
+          "value": "\"cosmetic_positions\".\"form\" between 1 and 4"
+        },
+        "cosmetic_positions_scale_positive": {
+          "name": "cosmetic_positions_scale_positive",
+          "value": "\"cosmetic_positions\".\"scale\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.cosmetics": {
       "name": "cosmetics",
       "schema": "",
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "name": {
           "name": "name",
@@ -109,10 +217,9 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "name": {
           "name": "name",
@@ -128,7 +235,7 @@
         },
         "monster_id": {
           "name": "monster_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -181,10 +288,9 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "title": {
           "name": "title",
@@ -221,7 +327,7 @@
         },
         "drop_cosmetic_id": {
           "name": "drop_cosmetic_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -233,6 +339,12 @@
         },
         "caller_number": {
           "name": "caller_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caller_image_url": {
+          "name": "caller_image_url",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -276,7 +388,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "events_drop_cosmetic_by_kind": {
+          "name": "events_drop_cosmetic_by_kind",
+          "value": "(\"events\".\"kind\" = 'scam' and \"events\".\"drop_cosmetic_id\" is not null) or (\"events\".\"kind\" = 'good' and \"events\".\"drop_cosmetic_id\" is null)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.game_events": {
@@ -310,7 +427,7 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -393,10 +510,27 @@
             "round",
             "index"
           ]
+        },
+        "game_events_game_id_event_id_unique": {
+          "name": "game_events_game_id_event_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "game_id",
+            "event_id"
+          ]
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "game_events_round_range": {
+          "name": "game_events_round_range",
+          "value": "\"game_events\".\"round\" between 1 and 5"
+        },
+        "game_events_index_range": {
+          "name": "game_events_index_range",
+          "value": "\"game_events\".\"index\" between 0 and 2"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.games": {
@@ -418,13 +552,13 @@
         },
         "desire_item_id": {
           "name": "desire_item_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
         "monster_id": {
           "name": "monster_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -552,7 +686,16 @@
         }
       },
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "games_need_range": {
+          "name": "games_need_range",
+          "value": "\"games\".\"need\" between 0 and 100"
+        },
+        "games_form_range": {
+          "name": "games_form_range",
+          "value": "\"games\".\"form\" between 1 and 4"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.kiosks": {
@@ -614,10 +757,9 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "species": {
           "name": "species",
@@ -676,6 +818,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "card_back_text": {
+          "name": "card_back_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -695,7 +844,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "monsters_base_need_range": {
+          "name": "monsters_base_need_range",
+          "value": "\"monsters\".\"base_need\" between 0 and 100"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.reward_items": {
@@ -704,10 +858,9 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "notNull": true
         },
         "name": {
           "name": "name",
@@ -747,7 +900,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "reward_items_weight_non_negative": {
+          "name": "reward_items_weight_non_negative",
+          "value": "\"reward_items\".\"weight\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.settings": {
@@ -844,7 +1002,7 @@
         },
         "reward_item_id": {
           "name": "reward_item_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -989,7 +1147,7 @@
         },
         "event_id": {
           "name": "event_id",
-          "type": "uuid",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
@@ -1056,7 +1214,12 @@
       },
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "votes_round_range": {
+          "name": "votes_round_range",
+          "value": "\"votes\".\"round\" between 2 and 5"
+        }
+      },
       "isRLSEnabled": false
     }
   },
