@@ -77,3 +77,22 @@ test('a new sb_secret_ key is sent as apikey only (it is not a JWT)', async () =
   assert.equal(headers.apikey, 'sb_secret_abc')
   assert.equal(headers.authorization, undefined)
 })
+
+test('SUPABASE_URL copied with a path (REST or S3 endpoint) still works', async () => {
+  for (const configured of [
+    'https://proj.supabase.co/rest/v1/',
+    'https://proj.storage.supabase.co/storage/v1/s3',
+  ]) {
+    env.SUPABASE_URL = configured
+    env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_abc'
+    let seen = ''
+    globalThis.fetch = (async (url: string) => {
+      seen = url
+      return new Response('{}', { status: 200 })
+    }) as typeof fetch
+    const { url } = await uploadImage(png())
+    const origin = new URL(configured).origin
+    assert.ok(seen.startsWith(`${origin}/storage/v1/object/assets/uploads/`), seen)
+    assert.ok(url.startsWith(`${origin}/storage/v1/object/public/assets/uploads/`), url)
+  }
+})
