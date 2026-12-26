@@ -1,6 +1,6 @@
 // Back Office login session: a signed JWT in an httpOnly cookie.
 import type { Context, MiddlewareHandler } from 'hono'
-import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
+import { deleteCookie, setCookie } from 'hono/cookie'
 import { sign, verify } from 'hono/jwt'
 import { env } from '../env.ts'
 
@@ -17,6 +17,8 @@ export interface AdminSession {
 
 export async function startSession(c: Context, admin: AdminSession): Promise<void> {
   const exp = Math.floor(Date.now() / 1000) + SESSION_HOURS * 3600
+  // Drop the pre-role cookie (path /api): the browser would send it first and hide this one.
+  deleteCookie(c, SESSION_COOKIE, { path: '/api' })
   const token = await sign(
     { sub: admin.adminId, email: admin.email, role: admin.role, exp },
     env.SESSION_SECRET,
@@ -36,19 +38,31 @@ export function endSession(c: Context): void {
   deleteCookie(c, SESSION_COOKIE, { path: '/api' })
 }
 
+/** All values of the session cookie: an old /api cookie and the new / cookie can both be sent. */
+function sessionTokens(c: Context): string[] {
+  const header = c.req.header('cookie') ?? ''
+  return header
+    .split(';')
+    .map((part) => part.trim())
+    .filter((part) => part.startsWith(`${SESSION_COOKIE}=`))
+    .map((part) => part.slice(SESSION_COOKIE.length + 1))
+}
+
+/** The first valid session among the cookies sent, or null. */
 export async function readSession(c: Context): Promise<AdminSession | null> {
-  const token = getCookie(c, SESSION_COOKIE)
-  if (!token) return null
-  try {
-    const payload = await verify(token, env.SESSION_SECRET, 'HS256')
-    const { sub, email, role } = payload
-    if (typeof sub !== 'string' || typeof email !== 'string') return null
-    // Tokens from before roles existed have no role: treat as logged out.
-    if (role !== 'admin' && role !== 'staff') return null
-    return { adminId: sub, email, role }
-  } catch {
-    return null
+  for (const token of sessionTokens(c)) {
+    try {
+      const payload = await verify(token, env.SESSION_SECRET, 'HS256')
+      const { sub, email, role } = payload
+      if (typeof sub !== 'string' || typeof email !== 'string') continue
+      // Tokens from before roles existed have no role: treat as logged out.
+      if (role !== 'admin' && role !== 'staff') continue
+      return { adminId: sub, email, role }
+    } catch {
+      // expired or not ours: try the next one
+    }
   }
+  return null
 }
 
 /** 401 unless a staff member is logged in. Sets c.get('admin'). */

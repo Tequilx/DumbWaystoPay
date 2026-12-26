@@ -1,6 +1,7 @@
-// Back Office API: /api/admin/*. Everything except /login needs a logged-in staff member.
+// Back Office API: /api/admin/*. Everything except /login and /logout needs a logged-in account.
 // TODO(Kaiwhan): CRUD for monsters, cosmetics, items, reward-items, settings, games, stats.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
+import { bodyLimit } from 'hono/body-limit'
 import { matchMaker } from '@colyseus/core'
 import { and, count, desc, eq, ilike, isNull } from 'drizzle-orm'
 import { verifyPassword } from '../auth/password.ts'
@@ -8,7 +9,7 @@ import { db } from '../db/client.ts'
 import { EventInput } from '@dwtp/shared/content'
 import { admins, cosmetics, events } from '../db/schema.ts'
 import { STAGE_ROOM, type StageRoom } from '../rooms/StageRoom.ts'
-import { checkImage, StorageOffError, uploadImage } from '../storage.ts'
+import { checkImage, MAX_IMAGE_BYTES, StorageOffError, uploadImage } from '../storage.ts'
 import { rateLimit } from './rateLimit.ts'
 import { endSession, requireAdmin, startSession, type AdminSession } from './session.ts'
 
@@ -71,7 +72,8 @@ adminRoutes.openapi(
 // --- everything below needs a session ----------------------------------------
 
 adminRoutes.use('*', async (c, next) => {
-  if (c.req.path.endsWith('/admin/login')) return next()
+  // Logout works without a valid session so a stale cookie can always be cleared.
+  if (c.req.path.endsWith('/admin/login') || c.req.path.endsWith('/admin/logout')) return next()
   return requireAdmin(c, next)
 })
 
@@ -87,7 +89,6 @@ adminRoutes.openapi(
         description: 'Logged out',
         content: { 'application/json': { schema: z.object({ ok: z.boolean() }) } },
       },
-      401: errorResponse('Not logged in'),
     },
   }),
   (c) => {
@@ -362,6 +363,14 @@ adminRoutes.openapi(
 
 // --- upload (Supabase Storage) --------------------------------------------------
 
+// Refuse oversized bodies before reading them (5 MB image + room for the multipart wrapper).
+adminRoutes.use(
+  '/upload',
+  bodyLimit({
+    maxSize: MAX_IMAGE_BYTES + 64 * 1024,
+    onError: (c) => c.json({ error: 'file must be 5 MB or smaller' }, 413),
+  }),
+)
 adminRoutes.openapi(
   createRoute({
     method: 'post',
@@ -384,6 +393,7 @@ adminRoutes.openapi(
         content: { 'application/json': { schema: z.object({ url: z.string() }) } },
       },
       400: errorResponse('Not an image or too big'),
+      413: errorResponse('Body over 5 MB'),
       401: errorResponse('Not logged in'),
       502: errorResponse('Storage refused the file'),
       503: errorResponse('Storage is not set up'),

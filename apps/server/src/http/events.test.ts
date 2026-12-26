@@ -32,7 +32,11 @@ before(async () => {
     body: JSON.stringify({ email: 'a@x.com', password: 'password1' }),
   })
   assert.equal(res.status, 200)
-  cookie = res.headers.get('set-cookie')!.split(';')[0]!
+  // The first Set-Cookie clears the old /api cookie; take the one with a value.
+  cookie = res.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0]!)
+    .find((c) => !c.endsWith('='))!
 })
 
 after(closeDb)

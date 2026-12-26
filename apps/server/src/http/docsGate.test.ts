@@ -47,3 +47,21 @@ test('openapi.json needs an admin', async () => {
   })
   assert.equal(admin.status, 200)
 })
+
+test('an old /api cookie sent first does not hide the new login', async () => {
+  const old = await cookie({})
+  const fresh = await cookie({ role: 'admin' })
+  const res = await api.request('/api/admin/me', { headers: { cookie: `${old}; ${fresh}` } })
+  assert.equal(res.status, 200)
+})
+
+test('logout clears cookies even when the session is invalid', async () => {
+  const res = await api.request('/api/admin/logout', {
+    method: 'POST',
+    headers: { cookie: await cookie({}) },
+  })
+  assert.equal(res.status, 200)
+  const cleared = res.headers.getSetCookie().filter((c) => c.startsWith(`${SESSION_COOKIE}=;`))
+  assert.ok(cleared.some((c) => /Path=\/api/.test(c)))
+  assert.ok(cleared.some((c) => /Path=\/(;|$)/.test(c)))
+})

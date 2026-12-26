@@ -42,3 +42,13 @@ test('upload without Storage settings is 503', async () => {
   })
   assert.equal(res.status, 503)
 })
+
+test('a body far over 5 MB is refused before it is read', async () => {
+  const big = new File([new Uint8Array(8 * 1024 * 1024)], 'big.png', { type: 'image/png' })
+  const res = await api.request('/api/admin/upload', {
+    method: 'POST',
+    headers: { cookie: await cookie() },
+    body: form(big),
+  })
+  assert.equal(res.status, 413)
+})
