@@ -14,7 +14,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const res = await fetch(`${serverUrl()}/api${path}`, {
     credentials: 'include',
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init.headers },
+    // FormData (uploads) sets its own multipart Content-Type.
+    headers: {
+      ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...init.headers,
+    },
   })
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string }
@@ -47,7 +51,33 @@ export interface AdminEvent {
   effectNeed: number | null
   dropCosmeticId: number | null
   callerName: string | null
+  callerImageUrl: string | null
+  audioUrl: string | null
+  /** false = draft: never drawn into a game. */
+  published: boolean
   updatedAt: string
+}
+
+/** Body of add / edit question. Scam needs dropCosmeticId; callerName only for calls. */
+export type EventInput = Omit<AdminEvent, 'id' | 'updatedAt'>
+
+export interface AdminCosmetic {
+  id: number
+  name: string
+  category: string
+}
+
+export type AdminRole = 'admin' | 'staff'
+export interface AdminMe {
+  email: string
+  role: AdminRole
+}
+
+/** Public list: no answers. */
+export interface PublicEvent {
+  id: number
+  title: string
+  category: 'message' | 'call'
 }
 
 export interface Page<T> {
@@ -62,6 +92,7 @@ export interface EventQuery {
   page?: number
   kind?: 'scam' | 'good'
   category?: 'message' | 'call'
+  published?: 'true' | 'false'
 }
 
 function queryString(q: object): string {
@@ -75,16 +106,31 @@ export const api = {
   health: () => apiFetch<{ ok: boolean; db: 'ok' | 'off' | 'error' }>('/health'),
   time: () => apiFetch<{ now: number }>('/time'),
   monsters: () => apiFetch<{ data: Monster[]; total: number }>('/monsters'),
+  publicEvents: (q: { search?: string; page?: number }) =>
+    apiFetch<Page<PublicEvent>>(`/events${queryString(q)}`),
   // TODO(Kaiwhan): typed functions for /card/:token and /voter-card as the server adds them.
 
   // Back Office (needs login; a 401 ApiError means "show the login form")
   login: (email: string, password: string) =>
-    apiFetch<{ email: string }>('/admin/login', {
+    apiFetch<AdminMe>('/admin/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
   logout: () => apiFetch<{ ok: boolean }>('/admin/logout', { method: 'POST' }),
-  me: () => apiFetch<{ email: string }>('/admin/me'),
+  me: () => apiFetch<AdminMe>('/admin/me'),
   adminEvents: (q: EventQuery) => apiFetch<Page<AdminEvent>>(`/admin/events${queryString(q)}`),
+  createEvent: (input: EventInput) =>
+    apiFetch<AdminEvent>('/admin/events', { method: 'POST', body: JSON.stringify(input) }),
+  updateEvent: (id: number, input: EventInput) =>
+    apiFetch<AdminEvent>(`/admin/events/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
+  deleteEvent: (id: number) =>
+    apiFetch<{ ok: boolean }>(`/admin/events/${id}`, { method: 'DELETE' }),
+  adminCosmetics: () => apiFetch<{ data: AdminCosmetic[] }>('/admin/cosmetics'),
+  /** Upload an image to Supabase Storage; returns its public URL. */
+  uploadImage: (file: File) => {
+    const body = new FormData()
+    body.append('file', file)
+    return apiFetch<{ url: string }>('/admin/upload', { method: 'POST', body })
+  },
   resetStage: () => apiFetch<{ ok: boolean }>('/admin/stage/reset', { method: 'POST' }),
 }

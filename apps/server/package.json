@@ -11,7 +11,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/db/seed.ts",
-    "admin:create": "tsx src/db/create-admin.ts"
+    "admin:create": "tsx src/db/create-admin.ts",
+    "test": "tsx --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@colyseus/core": "~0.17.56",

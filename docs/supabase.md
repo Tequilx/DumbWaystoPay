@@ -50,6 +50,11 @@ pnpm --filter @dwtp/server db:studio     # เปิดดูข้อมูล
 2. Canvas ของการ์ดต้องโหลดรูปข้ามโดเมนได้ Public bucket ของ Supabase ส่ง CORS header ให้อยู่แล้ว ฝั่งหน้าบ้านต้องตั้ง `crossOrigin = 'anonymous'` ตอนโหลดรูป
 3. ฐานข้อมูลเก็บแค่ URL ของไฟล์ ไม่เก็บไฟล์ในเครื่อง server
 4. อัปโหลดผ่าน `POST /api/admin/upload` ของ server ซึ่งใช้ `SUPABASE_SERVICE_ROLE_KEY` key นี้อยู่ฝั่ง server เท่านั้น ห้ามใส่ใน `apps/web` หรือตัวแปรที่ขึ้นต้น `VITE_`
+5. ค่าที่ต้องใส่ใน `apps/server/.env` และใน Render
+   - `SUPABASE_URL`: Project Settings > Data API > Project URL (เช่น `https://<ref>.supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY`: Project Settings > API Keys > `service_role` (หรือ secret key) กด Reveal แล้วคัดลอก
+   - `SUPABASE_STORAGE_BUCKET`: `assets` (ค่าเริ่มต้น)
+6. ไฟล์ที่อัปโหลดจะอยู่ที่ `assets/uploads/<uuid>.<นามสกุล>` รับเฉพาะ png, jpeg, webp, gif ไม่เกิน 5 MB
 
 ## 6. ทางเลือกตอนทดสอบ
 

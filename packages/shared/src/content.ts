@@ -56,22 +56,37 @@ export const CosmeticContent = z.object({
   positions: z.array(CosmeticPositionContent).default([]),
 })
 
-export const EventContent = z
-  .object({
-    id,
-    title: z.string().min(1),
-    kind: z.enum(['scam', 'good']),
-    category: z.enum(['message', 'call']),
-    effectMoney: z.number().int(),
-    effectNeed: z.number().int().positive().nullable().default(null),
-    dropCosmeticId: id.nullable().default(null),
-    callerName: z.string().nullable().default(null),
-    callerImageUrl: url,
-    audioUrl: url,
-  })
-  .refine((e) => (e.kind === 'scam') === (e.dropCosmeticId !== null), {
-    message: 'scam events need dropCosmeticId; good events must not have one',
-  })
+const EventFields = z.object({
+  title: z.string().trim().min(1),
+  kind: z.enum(['scam', 'good']),
+  category: z.enum(['message', 'call']),
+  effectMoney: z.number().int(),
+  effectNeed: z.number().int().positive().nullable().default(null),
+  dropCosmeticId: id.nullable().default(null),
+  callerName: z.string().nullable().default(null),
+  callerImageUrl: url,
+  audioUrl: url,
+  /** Unpublished events are never drawn into a game. */
+  published: z.boolean().default(true),
+})
+
+type EventShape = z.infer<typeof EventFields>
+const eventRules = <T extends z.ZodType<EventShape>>(schema: T) =>
+  schema
+    .refine((e) => (e.kind === 'scam') === (e.dropCosmeticId !== null), {
+      message: 'scam events need dropCosmeticId; good events must not have one',
+      path: ['dropCosmeticId'],
+    })
+    .refine((e) => e.category === 'call' || !e.callerName, {
+      message: 'callerName is only for call events',
+      path: ['callerName'],
+    })
+
+export const EventContent = eventRules(EventFields.extend({ id }))
+
+/** Body of POST/PUT /api/admin/events: an event without its id. */
+export const EventInput = eventRules(EventFields)
+export type EventInput = z.infer<typeof EventInput>
 
 export const RewardItemContent = z.object({
   id,

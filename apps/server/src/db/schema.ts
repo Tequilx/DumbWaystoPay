@@ -32,6 +32,7 @@ export const cosmeticCategory = pgEnum('cosmetic_category', COSMETIC_CATEGORIES)
 export const decision = pgEnum('decision', ['accept', 'reject'])
 export const eventSource = pgEnum('event_source', ['vote', 'random'])
 export const endingResult = pgEnum('ending_result', ['win', 'lose', 'special'])
+export const adminRole = pgEnum('admin_role', ['admin', 'staff'])
 
 const ts = (name: string) => timestamp(name, { withTimezone: true })
 const autoId = () => integer('id').primaryKey().generatedByDefaultAsIdentity()
@@ -169,6 +170,8 @@ export const events = pgTable(
     /** Caller photo or logo on the incoming-call screen. */
     callerImageUrl: text('caller_image_url'),
     audioUrl: text('audio_url'),
+    /** false = draft: never drawn into a game, hidden from GET /api/events. */
+    published: boolean('published').notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     /** Soft delete only: played events are referenced by game history. */
@@ -215,6 +218,8 @@ export const admins = pgTable('admins', {
   id: uuid('id').primaryKey().defaultRandom(),
   email: text('email').notNull().unique(),
   passwordHash: text('password_hash').notNull(),
+  /** admin = everything incl. API docs; staff = Back Office only. */
+  role: adminRole('role').notNull().default('admin'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 }).enableRLS()

@@ -1,9 +1,9 @@
 // Public REST API (no login). Only data that does not give away game answers.
 // Rate limited to 60 requests per minute per IP. Documented at /docs/api.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
-import { asc, isNull, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, isNull, sql } from 'drizzle-orm'
 import { db } from '../db/client.ts'
-import { desireItems, monsters } from '../db/schema.ts'
+import { desireItems, events, monsters } from '../db/schema.ts'
 import { rateLimit } from './rateLimit.ts'
 
 export const publicRoutes = new OpenAPIHono()
@@ -130,5 +130,68 @@ publicRoutes.openapi(
       .where(isNull(monsters.deletedAt))
       .orderBy(asc(monsters.id))
     return c.json({ data, total: data.length }, 200)
+  },
+)
+
+// --- published questions ---------------------------------------------------------
+// Title and category only: kind (scam/good) and effects would give the answers away.
+
+const PublicEvent = z
+  .object({ id: z.number().int(), title: z.string(), category: z.enum(['message', 'call']) })
+  .openapi('PublicEvent')
+const PER_PAGE = 10
+
+publicRoutes.use('/events', rateLimit(60))
+publicRoutes.openapi(
+  createRoute({
+    method: 'get',
+    path: '/events',
+    tags: ['Public'],
+    summary: 'Published questions (no answers), 10 per page',
+    description: 'Public. Limited to 60 requests per minute per IP.',
+    request: {
+      query: z.object({
+        search: z.string().trim().optional().openapi({ example: 'ลงทุน' }),
+        page: z.coerce.number().int().min(1).default(1),
+      }),
+    },
+    responses: {
+      200: {
+        description: 'One page of published questions',
+        content: {
+          'application/json': {
+            schema: z.object({
+              data: z.array(PublicEvent),
+              total: z.number().int(),
+              page: z.number().int(),
+              perPage: z.number().int(),
+            }),
+          },
+        },
+      },
+      429: errorResponse('Too many requests'),
+      503: errorResponse('Database is off'),
+    },
+  }),
+  async (c) => {
+    if (!db) return c.json({ error: 'database is off' }, 503)
+    const { search, page } = c.req.valid('query')
+    const escaped = search?.replace(/[\\%_]/g, (ch) => '\\' + ch)
+    const where = and(
+      isNull(events.deletedAt),
+      eq(events.published, true),
+      escaped ? ilike(events.title, `%${escaped}%`) : undefined,
+    )
+    const [data, totals] = await Promise.all([
+      db
+        .select({ id: events.id, title: events.title, category: events.category })
+        .from(events)
+        .where(where)
+        .orderBy(desc(events.id))
+        .limit(PER_PAGE)
+        .offset((page - 1) * PER_PAGE),
+      db.select({ value: count() }).from(events).where(where),
+    ])
+    return c.json({ data, total: totals[0]?.value ?? 0, page, perPage: PER_PAGE }, 200)
   },
 )
