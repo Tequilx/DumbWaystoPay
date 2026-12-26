@@ -2,6 +2,9 @@
 // Backend page of the FigJam board (node 77:694). Column names follow the board.
 // After editing: pnpm --filter @dwtp/server db:generate, then db:migrate.
 //
+// Row Level Security is on for every table with no policies: only the server
+// (postgres role, bypasses RLS) can read or write. Supabase Data API sees nothing.
+//
 // Ids:
 // - Content and row ids are auto-increment ints (`int (auto)` on the board). Seeds may
 //   insert explicit ids; reset the sequence afterwards.
@@ -67,7 +70,7 @@ export const settings = pgTable(
       sql`${t.bgmVolume} between 0 and 1 and ${t.sfxVolume} between 0 and 1`,
     ),
   ],
-)
+).enableRLS()
 
 export const monsters = pgTable(
   'monsters',
@@ -89,7 +92,7 @@ export const monsters = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [check('monsters_base_need_range', sql`${t.baseNeed} between 0 and 100`)],
-)
+).enableRLS()
 
 /** The 4 things the player can want: Rike shoes, Hermes bag, iZone phone, LOREX watch. */
 export const desireItems = pgTable('desire_items', {
@@ -104,7 +107,7 @@ export const desireItems = pgTable('desire_items', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   deletedAt: deletedAt(),
-})
+}).enableRLS()
 
 export const cosmetics = pgTable('cosmetics', {
   id: autoId(),
@@ -114,7 +117,7 @@ export const cosmetics = pgTable('cosmetics', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   deletedAt: deletedAt(),
-})
+}).enableRLS()
 
 /**
  * Where a cosmetic sits on a given monster form. The same piece lands in different
@@ -146,7 +149,7 @@ export const cosmeticPositions = pgTable(
     check('cosmetic_positions_form_range', sql`${t.form} between 1 and 4`),
     check('cosmetic_positions_scale_positive', sql`${t.scale} > 0`),
   ],
-)
+).enableRLS()
 
 export const events = pgTable(
   'events',
@@ -177,7 +180,7 @@ export const events = pgTable(
       sql`(${t.kind} = 'scam' and ${t.dropCosmeticId} is not null) or (${t.kind} = 'good' and ${t.dropCosmeticId} is null)`,
     ),
   ],
-)
+).enableRLS()
 
 export const rewardItems = pgTable(
   'reward_items',
@@ -192,7 +195,7 @@ export const rewardItems = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [check('reward_items_rate_positive', sql`${t.rate} > 0`)],
-)
+).enableRLS()
 
 // ---------------------------------------------------------------------------
 // Group C: system
@@ -206,7 +209,7 @@ export const kiosks = pgTable('kiosks', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
   revokedAt: ts('revoked_at'),
-})
+}).enableRLS()
 
 export const admins = pgTable('admins', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -214,7 +217,7 @@ export const admins = pgTable('admins', {
   passwordHash: text('password_hash').notNull(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-})
+}).enableRLS()
 
 // ---------------------------------------------------------------------------
 // Group B: written by the server during play (not in the JSON)
@@ -250,7 +253,7 @@ export const games = pgTable(
     check('games_need_range', sql`${t.need} between 0 and 100`),
     check('games_form_range', sql`${t.form} between 1 and 4`),
   ],
-)
+).enableRLS()
 
 /** Every event shown to the player and how it was decided. */
 export const gameEvents = pgTable(
@@ -281,7 +284,7 @@ export const gameEvents = pgTable(
     check('game_events_round_range', sql`${t.round} between 1 and 5`),
     check('game_events_index_range', sql`${t.index} between 0 and 2`),
   ],
-)
+).enableRLS()
 
 export const voters = pgTable('voters', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -290,7 +293,7 @@ export const voters = pgTable('voters', {
   name: text('name').notNull(),
   joinedAt: ts('joined_at').notNull().defaultNow(),
   updatedAt: updatedAt(),
-})
+}).enableRLS()
 
 /** One row per option a voter picked (message rounds: 2 rows, call rounds: 1). */
 export const votes = pgTable(
@@ -315,7 +318,7 @@ export const votes = pgTable(
     unique().on(t.voterId, t.gameId, t.round, t.eventId),
     check('votes_round_range', sql`${t.round} between 2 and 5`),
   ],
-)
+).enableRLS()
 
 /** One spin per voter per game. */
 export const voterRewards = pgTable(
@@ -335,4 +338,4 @@ export const voterRewards = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [unique().on(t.voterId, t.gameId)],
-)
+).enableRLS()
