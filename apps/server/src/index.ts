@@ -36,3 +36,8 @@ await server.listen(env.PORT)
 // The stage room stays open for the whole event; clients join it, never create it.
 await matchMaker.createRoom(STAGE_ROOM, {})
 console.log(`[server] listening on :${env.PORT} (stage room ready)`)
+console.log(
+  env.DATABASE_URL
+    ? `[server] database: configured (${new URL(env.DATABASE_URL).host})`
+    : '[server] database: off (DATABASE_URL is empty in apps/server/.env)',
+)

@@ -1,4 +1,13 @@
+import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
+
+// Load apps/server/.env no matter how the server was started (pnpm dev, a root
+// script, or plain node). Variables already set in the shell win over the file.
+try {
+  process.loadEnvFile(fileURLToPath(new URL('../.env', import.meta.url)))
+} catch {
+  // no .env file: use the shell environment only
+}
 
 const list = z
   .string()
