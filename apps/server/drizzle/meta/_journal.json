@@ -15,6 +15,13 @@
       "when": 1798261788971,
       "tag": "0001_safe_slapstick",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798269045302,
+      "tag": "0002_bonus_published_role",
+      "breakpoints": true
     }
   ]
 }

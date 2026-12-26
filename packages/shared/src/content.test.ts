@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ContentBundle, contentProblems } from './content.ts'
+import { ContentBundle, contentProblems, EventContent, EventInput } from './content.ts'
 
 const read = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'))
@@ -34,4 +34,30 @@ test('event pool covers a full game', () => {
   assert.ok(n('scam', 'message') >= 2 + 2 * 5, 'scam messages')
   assert.ok(n('good', 'message') >= 3, 'good messages')
   assert.ok(n('scam', 'call') >= 2 * 3, 'scam calls')
+})
+
+const scam = {
+  title: 'ลงทุนได้กำไร 300%',
+  kind: 'scam',
+  category: 'message',
+  effectMoney: -2000,
+  dropCosmeticId: 1,
+}
+
+test('events are published unless the JSON says otherwise', () => {
+  assert.equal(EventContent.parse({ id: 1, ...scam }).published, true)
+  assert.equal(EventContent.parse({ id: 1, ...scam, published: false }).published, false)
+})
+
+test('EventInput rejects a good event with a cosmetic', () => {
+  const r = EventInput.safeParse({ ...scam, kind: 'good', effectMoney: 500 })
+  assert.equal(r.success, false)
+})
+
+test('EventInput rejects a caller name on a message event', () => {
+  assert.equal(EventInput.safeParse({ ...scam, callerName: 'ธนาคาร' }).success, false)
+  assert.equal(
+    EventInput.safeParse({ ...scam, category: 'call', callerName: 'ธนาคาร' }).success,
+    true,
+  )
 })
