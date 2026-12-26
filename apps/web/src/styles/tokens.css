@@ -1,0 +1,257 @@
+/*
+ * Design tokens for Dumb Ways to Pay — synced with Figma "DesignSystem-Component" (1635:1758).
+ * Owner: บอย (Design System).
+ *
+ * Tailwind v4 reads tokens from @theme (there is no tailwind.config.js).
+ * Keep existing token names intact so screens already built (e.g. Admin*) continue to work.
+ * Preview live at: http://localhost:5173/dev/ui
+ */
+
+@theme {
+  /* ---- Typography Families ---- */
+  --font-body: 'Mali', ui-rounded, system-ui, sans-serif;
+  --font-logo: 'Fredoka', ui-rounded, system-ui, sans-serif;
+
+  /* ---- Brand & Surface Colors ---- */
+  --color-primary: #5ad3e3;
+  --color-primary-hover: #36c4d6;
+  --color-primary-pressed: #10b4ca;
+
+  --color-secondary: #fffdf6;
+  --color-bg: #fffdf6;
+  --color-bg-secondary: #5ad3e3;
+  --color-surface: #fffdf6;
+  --color-surface-hover: #eeeeee;
+  --color-surface-pressed: #e4e4e4;
+
+  /* ---- Ink / Text / Border ---- */
+  --color-ink: #323232;
+  --color-border: #323232;
+
+  /* ---- Accent Palette ---- */
+  --color-deepblue: #2b26ff;
+  --color-deepblue-hover: #1f1ae0;
+  --color-deepblue-pressed: #1511b8;
+
+  --color-orange: #f98b3e;
+  --color-orange-hover: #ec7829;
+  --color-orange-pressed: #dc6613;
+
+  --color-yellow: #ffc94b;
+  --color-yellow-hover: #f3b930;
+  --color-yellow-pressed: #e0a315;
+
+  --color-pink: #ff6fad;
+  --color-pink-hover: #f25599;
+  --color-pink-pressed: #df3d84;
+
+  --color-green: #43d04b;
+
+  /* ---- Semantic Status Aliases ---- */
+  --color-success: #43d04b;
+  --color-warning: #f98b3e;
+
+  /* ---- Disabled States ---- */
+  --color-disabled-bg: #e4e4e4;
+  --color-disabled-text: #a8a8a8;
+  --color-disabled-border: #d0d0d0;
+
+  /* ---- Shadows (Cartoon solid drop shadow + soft card shadow) ---- */
+  --shadow-cartoon: 0 4px 0 0 #323232;
+  --shadow-cartoon-md: 0 6px 0 0 #323232;
+  --shadow-cartoon-lg: 0 8px 0 0 #323232;
+  --shadow-card: 0 6px 3.2px -1px rgb(0 0 0 / 0.25);
+
+  /* ---- Border Radius ---- */
+  --radius-pill: 9999px;
+  --radius-card: 39px;
+  --radius-card-sm: 24px;
+}
+
+/* ---- Device Border Widths (Figma Frame "Border" 1597:2 — Inside Stroke #323232) ---- */
+@utility border-ipad {
+  border-width: 3px;
+  border-style: solid;
+  border-color: var(--color-ink);
+}
+@utility border-ipad-media {
+  border-width: 4px;
+  border-style: solid;
+  border-color: var(--color-ink);
+}
+@utility border-mobile {
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--color-ink);
+}
+@utility border-mobile-media {
+  border-width: 3px;
+  border-style: solid;
+  border-color: var(--color-ink);
+}
+@utility border-tv {
+  border-width: 4px;
+  border-style: solid;
+  border-color: var(--color-ink);
+}
+@utility border-admin {
+  border-width: 2px;
+  border-style: solid;
+  border-color: var(--color-ink);
+}
+
+/* ---- Typography Scale: Mobile (Figma 1521:7534, Font: Mali, Thai-safe line-height) ---- */
+@utility type-mobile-hero {
+  font-family: var(--font-body);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+@utility type-mobile-h1 {
+  font-family: var(--font-body);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility type-mobile-h2 {
+  font-family: var(--font-body);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+@utility type-mobile-h3 {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+@utility type-mobile-body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+@utility type-mobile-subtext {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+@utility type-mobile-caption {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+@utility type-mobile-btn-lg {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility type-mobile-btn-md {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---- Typography Scale: iPad (Figma 1526:110, Font: Mali, Thai-safe line-height) ---- */
+@utility type-ipad-hero {
+  font-family: var(--font-body);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+@utility type-ipad-h1 {
+  font-family: var(--font-body);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility type-ipad-h2 {
+  font-family: var(--font-body);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility type-ipad-h3 {
+  font-family: var(--font-body);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility type-ipad-body {
+  font-family: var(--font-body);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+@utility type-ipad-subtext {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+@utility type-ipad-caption {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+@utility type-ipad-btn-lg {
+  font-family: var(--font-body);
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+@utility type-ipad-btn-md {
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---- Typography Scale: Desktop / TV / Back Office (Figma 1526:150, Font: Mali) ---- */
+@utility type-desktop-hero {
+  font-family: var(--font-body);
+  font-size: 90px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+@utility type-desktop-h1 {
+  font-family: var(--font-body);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+@utility type-desktop-h2 {
+  font-family: var(--font-body);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+@utility type-desktop-h3 {
+  font-family: var(--font-body);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+@utility type-desktop-body {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+@utility type-desktop-subtext {
+  font-family: var(--font-body);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+@utility type-desktop-caption {
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.55;
+}
