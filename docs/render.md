@@ -23,6 +23,8 @@ pnpm --filter @dwtp/server admin:create <อีเมล> <รหัสผ่า
 | `DATABASE_URL` | URL ของ Session pooler เหมือนใน `.env` (มี `?sslmode=require`) |
 | `SESSION_SECRET` | ข้อความสุ่มยาว ๆ เช่นผลของ `openssl rand -hex 32` |
 | `KIOSK_TOKENS` | ข้อความสุ่มสำหรับ iPad ของงาน |
+| `SUPABASE_URL` | Project URL ของ Supabase (ใช้ตอนอัปโหลดรูป) |
+| `SUPABASE_SERVICE_ROLE_KEY` | คีย์ service role ของ Supabase (ห้ามเผยแพร่) |
 
 ไม่ต้องตั้ง `PORT` เพราะ Render ตั้งให้เอง และเซิร์ฟเวอร์ฟังทุก interface (0.0.0.0) อยู่แล้ว ตอนเริ่ม container จะรัน `db:migrate` ให้ก่อนทุกครั้ง
 
@@ -32,8 +34,10 @@ pnpm --filter @dwtp/server admin:create <อีเมล> <รหัสผ่า
 
 - `https://<ชื่อแอป>.onrender.com/api/health` ได้ `{"ok":true,"db":"ok"}`
 - `/api/monsters` ได้ JSON มอนสเตอร์ 4 ตัว
-- `/docs/api` เปิด Swagger UI ได้ กด Try it out ที่ `/api/monsters` ได้ 200
-- `/admin` ล็อกอินแล้วเห็นคลังโจทย์ หน้าละ 10 ข้อ ค้นหาและเปลี่ยนหน้าได้
+- `/docs/api` (ล็อกอินเป็น admin) เปิด Swagger UI ได้ กด Try it out ที่ `/api/monsters` ได้ 200
+- `/login` ล็อกอินแล้วเข้า `/admin` เห็นคลังโจทย์ หน้าละ 10 ข้อ ค้นหา เปลี่ยนหน้า เพิ่ม แก้ไข ลบ และอัปโหลดรูปได้
+- `/api/events` ได้เฉพาะโจทย์ที่เผยแพร่ ไม่มีเฉลย
+- `/docs/api` ยังไม่ล็อกอินจะเด้งไป `/login` บัญชี staff ได้หน้าไม่มีสิทธิ์
 
 Render แบบฟรีจะหลับเมื่อไม่มีคนเข้า 15 นาที และใช้เวลาตื่นราว 1 นาที ใช้ส่งงานได้ แต่วันงานใช้ VPS
 

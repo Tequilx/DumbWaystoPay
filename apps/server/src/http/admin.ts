@@ -8,6 +8,7 @@ import { db } from '../db/client.ts'
 import { EventInput } from '@dwtp/shared/content'
 import { admins, cosmetics, events } from '../db/schema.ts'
 import { STAGE_ROOM, type StageRoom } from '../rooms/StageRoom.ts'
+import { checkImage, StorageOffError, uploadImage } from '../storage.ts'
 import { rateLimit } from './rateLimit.ts'
 import { endSession, requireAdmin, startSession, type AdminSession } from './session.ts'
 
@@ -356,6 +357,50 @@ adminRoutes.openapi(
       .where(isNull(cosmetics.deletedAt))
       .orderBy(cosmetics.id)
     return c.json({ data }, 200)
+  },
+)
+
+// --- upload (Supabase Storage) --------------------------------------------------
+
+adminRoutes.openapi(
+  createRoute({
+    method: 'post',
+    path: '/upload',
+    tags: ['Admin'],
+    summary: 'Upload an image to Supabase Storage (png, jpeg, webp, gif; up to 5 MB)',
+    security,
+    request: {
+      body: {
+        content: {
+          'multipart/form-data': {
+            schema: z.object({ file: z.any().openapi({ type: 'string', format: 'binary' }) }),
+          },
+        },
+      },
+    },
+    responses: {
+      201: {
+        description: 'Uploaded; use url as an image URL field',
+        content: { 'application/json': { schema: z.object({ url: z.string() }) } },
+      },
+      400: errorResponse('Not an image or too big'),
+      401: errorResponse('Not logged in'),
+      502: errorResponse('Storage refused the file'),
+      503: errorResponse('Storage is not set up'),
+    },
+  }),
+  async (c) => {
+    const { file } = c.req.valid('form')
+    if (!(file instanceof File)) return c.json({ error: 'send the image as field "file"' }, 400)
+    const problem = checkImage(file)
+    if (problem) return c.json({ error: problem }, 400)
+    try {
+      return c.json(await uploadImage(file), 201)
+    } catch (err) {
+      if (err instanceof StorageOffError) return c.json({ error: 'storage is off' }, 503)
+      console.error('[upload]', err)
+      return c.json({ error: 'storage upload failed' }, 502)
+    }
   },
 )
 
