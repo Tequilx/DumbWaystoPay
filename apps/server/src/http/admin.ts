@@ -9,7 +9,13 @@ import { db } from '../db/client.ts'
 import { EventInput } from '@dwtp/shared/content'
 import { admins, cosmetics, events } from '../db/schema.ts'
 import { STAGE_ROOM, type StageRoom } from '../rooms/StageRoom.ts'
-import { checkImage, MAX_IMAGE_BYTES, StorageOffError, uploadImage } from '../storage.ts'
+import {
+  checkImage,
+  MAX_IMAGE_BYTES,
+  StorageOffError,
+  StorageRefusedError,
+  uploadImage,
+} from '../storage.ts'
 import { rateLimit } from './rateLimit.ts'
 import { endSession, requireAdmin, startSession, type AdminSession } from './session.ts'
 
@@ -409,7 +415,8 @@ adminRoutes.openapi(
     } catch (err) {
       if (err instanceof StorageOffError) return c.json({ error: 'storage is off' }, 503)
       console.error('[upload]', err)
-      return c.json({ error: 'storage upload failed' }, 502)
+      const reason = err instanceof StorageRefusedError ? `: ${err.message}` : ''
+      return c.json({ error: `storage upload failed${reason}` }, 502)
     }
   },
 )

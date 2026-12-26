@@ -52,3 +52,25 @@ test('a body far over 5 MB is refused before it is read', async () => {
   })
   assert.equal(res.status, 413)
 })
+
+test('a Storage refusal tells the admin why', async () => {
+  env.SUPABASE_URL = 'https://proj.supabase.co'
+  env.SUPABASE_SERVICE_ROLE_KEY = 'k'
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async () =>
+    new Response('{"statusCode":"404","error":"Bucket not found","message":"Bucket not found"}', {
+      status: 400,
+    })) as unknown as typeof fetch
+  try {
+    const res = await api.request('/api/admin/upload', {
+      method: 'POST',
+      headers: { cookie: await cookie() },
+      body: form(png),
+    })
+    assert.equal(res.status, 502)
+    assert.match(((await res.json()) as { error: string }).error, /Bucket not found/)
+  } finally {
+    globalThis.fetch = realFetch
+    env.SUPABASE_URL = ''
+  }
+})
