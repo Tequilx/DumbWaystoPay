@@ -23,16 +23,19 @@ test('maps targets to files and urls', () => {
     file: 'apps/web/public/assets/monster/1/form2.png',
     url: '/assets/monster/1/form2.png',
     minDisplay: 526,
+    maxEdge: 1024,
   })
   assert.deepEqual(outputFor(parseAssetPath('cosmetic/pet/20')!), {
     file: 'apps/web/public/assets/cosmetic/pet/20.png',
     url: '/assets/cosmetic/pet/20.png',
     minDisplay: 770,
+    maxEdge: 1024,
   })
   assert.deepEqual(outputFor(parseAssetPath('ui/logo')!), {
     file: 'apps/web/src/assets/ui/logo.png',
     url: null,
     minDisplay: 0,
+    maxEdge: 2400,
   })
   assert.equal(outputFor(parseAssetPath('emoji/heart')!).file, 'apps/web/src/assets/emoji/heart.png')
   assert.equal(outputFor(parseAssetPath('caller/blue-hair')!).url, '/assets/caller/blue-hair.png')

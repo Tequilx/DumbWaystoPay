@@ -38,3 +38,8 @@ test('never scales up', async () => {
 test('returns null for a fully transparent image', async () => {
   assert.equal(await processImage(await canvas(50, 50, 0).png().toBuffer()), null)
 })
+
+test('accepts a larger long-edge limit', async () => {
+  const out = await processImage(await canvas(3000, 1000, 1).png().toBuffer(), 2400)
+  assert.deepEqual([out?.width, out?.height], [2400, 800])
+})

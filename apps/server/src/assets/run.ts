@@ -58,7 +58,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
     if (old && old.hash === a.hash && existsSync(abs)) {
       r.unchanged.push(a.path)
     } else {
-      const img = await processImage(readFileSync(path.join(incomingDir, a.file)))
+      const img = await processImage(readFileSync(path.join(incomingDir, a.file)), out.maxEdge)
       if (!img) {
         r.warnings.push(`${a.path}: image is fully transparent, skipped`)
         continue

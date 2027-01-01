@@ -5,6 +5,7 @@ export const MAX_EDGE = 1024
 
 export async function processImage(
   input: Buffer,
+  maxEdge: number = MAX_EDGE,
 ): Promise<{ png: Buffer; width: number; height: number; sourceLongEdge: number } | null> {
   const { data, info } = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width, height, channels } = info
@@ -24,7 +25,7 @@ export async function processImage(
   const h = bottom - top + 1
   const { data: png, info: outInfo } = await sharp(data, { raw: { width, height, channels } })
     .extract({ left, top, width: w, height: h })
-    .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
+    .resize({ width: maxEdge, height: maxEdge, fit: 'inside', withoutEnlargement: true })
     .png({ compressionLevel: 9 })
     .toBuffer({ resolveWithObject: true })
   return { png, width: outInfo.width, height: outInfo.height, sourceLongEdge: Math.max(w, h) }

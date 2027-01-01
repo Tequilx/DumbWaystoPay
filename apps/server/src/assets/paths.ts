@@ -57,10 +57,21 @@ export function pathOf(t: AssetTarget): string {
   }
 }
 
-export function outputFor(t: AssetTarget): { file: string; url: string | null; minDisplay: number } {
+/** Screen decoration can be full-screen backgrounds, so it keeps more pixels. */
+const UI_MAX_EDGE = 2400
+const GAME_MAX_EDGE = 1024
+
+export function outputFor(t: AssetTarget): {
+  file: string
+  url: string | null
+  minDisplay: number
+  maxEdge: number
+} {
   const minDisplay = MIN_DISPLAY[t.kind]
-  if (t.kind === 'ui' || t.kind === 'emoji')
-    return { file: `apps/web/src/assets/${t.kind}/${t.name}.png`, url: null, minDisplay }
+  if (t.kind === 'ui')
+    return { file: `apps/web/src/assets/ui/${t.name}.png`, url: null, minDisplay, maxEdge: UI_MAX_EDGE }
+  if (t.kind === 'emoji')
+    return { file: `apps/web/src/assets/emoji/${t.name}.png`, url: null, minDisplay, maxEdge: GAME_MAX_EDGE }
   const p = pathOf(t)
-  return { file: `apps/web/public/assets/${p}.png`, url: `/assets/${p}.png`, minDisplay }
+  return { file: `apps/web/public/assets/${p}.png`, url: `/assets/${p}.png`, minDisplay, maxEdge: GAME_MAX_EDGE }
 }
