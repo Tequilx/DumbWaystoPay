@@ -16,7 +16,7 @@ Claude เป็นคนดึงรูปลง repo, ใส่ URL ลงไ�
 | เครื่องแต่งกาย (`/assets/cosmetic/<หมวด>/<id>.png`) | 72 ชิ้น ครบ 8 หมวด หมวดละ 8–10 ชิ้น | ตำแหน่งบนตัวมอนสเตอร์วัดแล้วแค่มอนสเตอร์ 1 ร่าง 4 (5 ชิ้น) ที่เหลือใช้ตำแหน่งกลางของหมวด |
 | คนโทร (`/assets/caller/`) | `blue-hair`, `yellow-hair-glasses` | ยังไม่ได้ผูกกับโจทย์สายโทร |
 | อิโมจิ (`src/assets/emoji/`) | `angry`, `love`, `money`, `oh`, `sad`, `silly` | – |
-| ตกแต่งหน้าจอ (`src/assets/ui/`) | `logo`, `room-bg`, `hay`, `bg-swirl`, `deco-flower`, `tuts-card-1`, `tuts-card-2`, `intro-congrats`, `intro-gift`, `intro-phone`, `intro-car`, `intro-japan`, `intro-cake` | – |
+| ตกแต่งหน้าจอ (`src/assets/ui/`) | `phone-bg` (ลายเมฆพื้นหลังมือถือ ดูด้านล่าง), `logo`, `room-bg`, `hay`, `bg-swirl`, `deco-flower`, `tuts-card-1`, `tuts-card-2`, `intro-congrats`, `intro-gift`, `intro-phone`, `intro-car`, `intro-japan`, `intro-cake` | – |
 | ไอเทมรางวัลวงล้อ | – | ทั้งหมด |
 | เสียง | – | ทั้งหมด (ยังไม่อยู่ในระบบนี้) |
 
@@ -24,6 +24,15 @@ Claude เป็นคนดึงรูปลง repo, ใส่ URL ลงไ�
 - **รูปเกม** (มอนสเตอร์ ของ เครื่องแต่งกาย คนโทร รางวัล): ใช้ URL ที่ได้จากเซิร์ฟเวอร์ เช่น `form1Url`–`form4Url`, `eggUrl` จาก `GET /api/monsters` อย่าเขียนที่อยู่ไฟล์ตายตัวในหน้าจอ เพราะทีมงานเปลี่ยนรูปผ่าน Back Office ได้ ถ้ารูปไหนยังไม่มี URL จะเป็น `null` ให้แสดงรูปสำรองแทน
 - **รูปตกแต่งและอิโมจิ**: import จากโค้ดได้เลย เช่น `import logo from '@/assets/ui/logo.png'`
 - ดูรูปทั้งหมดได้ที่หน้า `Assets` ใน Figma (1663:1715) ชื่อกรอบตรงกับที่อยู่ไฟล์
+
+### พื้นหลังหน้าจอมือถือ
+
+ใน Figma (กลุ่ม `bg-phone` ของหน้า Phone) พื้นหลังซ้อนกัน 3 ชั้น จากล่างขึ้นบน
+1. พื้นครีม `bg-surface` (#FFFDF6)
+2. ไล่สีวงกลม หน้าจอต้องซ้อนเองด้วย CSS: `radial-gradient(81.8% 78% at 50% 49.3%, transparent 59.6%, var(--color-primary) 92.6%, var(--color-yellow) 100%)` (ตัวเลขวัดจากกรอบจอ 402×874 ใน Figma)
+3. `ui/phone-bg.png` ลายเมฆที่จางไว้แล้ว (ความเข้ม 16% ตามดีไซน์) ขนาด 1206×2622 (3 เท่าของจอ 402×874) พื้นโปร่งใส วางเต็มจอแบบ `background-size: cover` ไม่ต้องลด opacity เพิ่ม
+
+`phone-bg.png` ประกอบจาก `room-bg` 2 ชิ้นตามกลุ่ม `bg-phone` ไม่ได้มาจากคำสั่ง `assets:apply` ถ้าดีไซน์เปลี่ยน ให้บอก Claude ทำใหม่
 
 ## ตั้งชื่อกรอบยังไง
 
