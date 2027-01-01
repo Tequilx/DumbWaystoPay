@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// /login: Back Office and /docs/api sign-in. After login go to ?next= (same-site paths only).
+// /login: Back Office and /docs/api sign-in (Figma 1171:5819).
+// After login go to ?next= (same-site paths only). Owner: บอย.
 import { useRoute } from 'vue-router'
+import logoLogin from '@/assets/images/logo-backoffice-login.png'
 import AdminLogin from './AdminLogin.vue'
 
 const route = useRoute()
@@ -20,8 +22,17 @@ function done() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-bg p-6 font-body text-ink md:p-10">
-    <h1 class="text-center font-logo text-4xl md:text-5xl">Back Office</h1>
+  <main
+    class="flex min-h-screen flex-col items-center justify-center gap-6 bg-bg p-6 font-body text-ink"
+  >
+    <!-- Official Back Office logo (Figma 1171:5819) -->
+    <img
+      :src="logoLogin"
+      alt="Dumb Ways to Pay — ระบบจัดการหลังบ้าน"
+      draggable="false"
+      class="h-auto w-72 select-none"
+    />
+
     <AdminLogin @logged-in="done" />
   </main>
 </template>

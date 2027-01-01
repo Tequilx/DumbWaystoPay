@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Owner: บอย (UI) + Kaiwhan (API). Back Office shell with Figma sidebar navigation:
-// Overview dashboard + existing PrimeVue Question Bank CRUD.
-// Not logged in -> /login (unless ?mock=overview in dev for UI preview).
+// Owner: บอย (UI) + Kaiwhan (API). Back Office shell matching Figma 1323:2028:
+// Dark #323232 left sidebar (user + /docs/api + logout at bottom) and clean #FFFDF6 right workspace.
 import { computed, getCurrentInstance, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import ConfirmDialog from 'primevue/confirmdialog'
@@ -9,9 +8,14 @@ import Toast from 'primevue/toast'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { api, ApiError, type AdminMe } from '@/lib/api.ts'
-import { UiBadge } from '@/components/ui'
+import logoSidebar from '@/assets/images/logo-backoffice-sidebar.png'
+import AdminCosmetics from './AdminCosmetics.vue'
 import AdminEvents from './AdminEvents.vue'
+import AdminMonsters from './AdminMonsters.vue'
 import AdminOverview from './AdminOverview.vue'
+import AdminPlayers from './AdminPlayers.vue'
+import AdminSettings from './AdminSettings.vue'
+import AdminVotes from './AdminVotes.vue'
 import { installPrimeVue } from './primevue.ts'
 
 // Before useToast() / useConfirm(): the toast and confirm services come from this install.
@@ -31,14 +35,14 @@ const activeSection = ref<AdminSection>('overview')
 const resetting = ref(false)
 const mobileMenuOpen = ref(false)
 
-const navItems: { id: AdminSection; label: string; icon: string; ready: boolean }[] = [
-  { id: 'overview', label: 'ภาพรวมระบบ', icon: 'pi pi-chart-pie', ready: true },
-  { id: 'players', label: 'ผู้เล่น', icon: 'pi pi-user', ready: false },
-  { id: 'monsters', label: 'มอนสเตอร์', icon: 'pi pi-sparkles', ready: false },
-  { id: 'cosmetics', label: 'เครื่องแต่งกาย', icon: 'pi pi-star', ready: false },
-  { id: 'votes', label: 'การโหวต', icon: 'pi pi-thumbs-up', ready: false },
-  { id: 'events', label: 'คลังโจทย์', icon: 'pi pi-envelope', ready: true },
-  { id: 'settings', label: 'ตั้งค่าเกม', icon: 'pi pi-cog', ready: false },
+const navItems: { id: AdminSection; label: string; icon: string }[] = [
+  { id: 'overview', label: 'ภาพรวมระบบ', icon: 'pi pi-chart-pie' },
+  { id: 'players', label: 'ผู้เล่น', icon: 'pi pi-user' },
+  { id: 'monsters', label: 'มอนสเตอร์', icon: 'pi pi-sparkles' },
+  { id: 'cosmetics', label: 'เครื่องแต่งกาย', icon: 'pi pi-star' },
+  { id: 'votes', label: 'การโหวต', icon: 'pi pi-thumbs-up' },
+  { id: 'events', label: 'คลังโจทย์', icon: 'pi pi-envelope' },
+  { id: 'settings', label: 'ตั้งค่าเกม', icon: 'pi pi-cog' },
 ]
 
 function toLogin() {
@@ -82,7 +86,12 @@ function confirmResetStage() {
 async function resetStage() {
   if (resetting.value) return
   if (isMock.value) {
-    toast.add({ severity: 'info', summary: 'โหมดตัวอย่าง', detail: 'จำลองการรีเซ็ตเกมแล้ว', life: 2500 })
+    toast.add({
+      severity: 'info',
+      summary: 'โหมดตัวอย่าง',
+      detail: 'จำลองการรีเซ็ตเกมแล้ว',
+      life: 2500,
+    })
     return
   }
   resetting.value = true
@@ -100,8 +109,6 @@ function selectSection(id: AdminSection) {
   activeSection.value = id
   mobileMenuOpen.value = false
 }
-
-const currentNav = computed(() => navItems.find((n) => n.id === activeSection.value))
 </script>
 
 <template>
@@ -109,37 +116,34 @@ const currentNav = computed(() => navItems.find((n) => n.id === activeSection.va
     <Toast />
     <ConfirmDialog />
 
-    <!-- Sidebar (Figma Backoffice #323232) -->
+    <!-- Left Sidebar matching Figma 1323:2028 -->
     <aside
-      class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col justify-between bg-ink text-secondary transition-transform md:static md:translate-x-0"
+      class="fixed inset-y-0 left-0 z-30 flex w-64 shrink-0 flex-col justify-between bg-ink text-secondary transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0"
       :class="mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'"
     >
       <div>
-        <!-- Brand header -->
-        <div
-          class="flex flex-col items-center gap-2 border-b border-white/10 px-5 py-6 text-center"
+        <!-- Clickable official logo -> back to Overview -->
+        <button
+          type="button"
+          aria-label="กลับไปหน้าภาพรวมระบบ"
+          class="flex w-full cursor-pointer items-center justify-center px-5 py-6 transition-transform hover:scale-[1.02] active:scale-[0.98]"
+          @click="selectSection('overview')"
         >
-          <p class="font-logo text-3xl font-bold leading-none">
-            <span class="text-orange">D</span><span class="text-yellow">U</span
-            ><span class="text-primary">M</span><span class="text-pink">B</span>
-          </p>
-          <p class="-mt-1 font-logo text-sm font-semibold tracking-wider text-primary">
-            WAYS TO PAY
-          </p>
-          <span
-            class="mt-1 rounded-md border border-ink bg-yellow px-3 py-0.5 type-mobile-caption font-semibold text-ink"
-          >
-            ระบบจัดการหลังบ้าน
-          </span>
-        </div>
+          <img
+            :src="logoSidebar"
+            alt="Dumb Ways to Pay — ระบบจัดการหลังบ้าน"
+            draggable="false"
+            class="h-auto w-48 select-none"
+          />
+        </button>
 
-        <!-- Menu -->
-        <nav class="mt-4 flex flex-col gap-1 px-3" aria-label="เมนูจัดการหลังบ้าน">
+        <!-- 7 Menu Items -->
+        <nav class="mt-2 flex flex-col" aria-label="เมนูจัดการหลังบ้าน">
           <button
             v-for="item in navItems"
             :key="item.id"
             type="button"
-            class="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left type-mobile-body font-medium transition-colors"
+            class="flex w-full cursor-pointer items-center gap-3.5 px-6 py-3.5 text-left type-mobile-body font-medium transition-colors"
             :class="
               activeSection === item.id
                 ? 'bg-deepblue text-secondary'
@@ -147,25 +151,32 @@ const currentNav = computed(() => navItems.find((n) => n.id === activeSection.va
             "
             @click="selectSection(item.id)"
           >
-            <span class="inline-flex items-center gap-3">
-              <i :class="item.icon" class="text-lg" />
-              {{ item.label }}
-            </span>
-            <span
-              v-if="!item.ready"
-              class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-secondary/70"
-            >
-              เร็ว ๆ นี้
-            </span>
+            <i :class="item.icon" class="text-lg" />
+            {{ item.label }}
           </button>
         </nav>
       </div>
 
-      <!-- Footer: logout -->
-      <div class="border-t border-white/10 p-4">
+      <!-- Sidebar footer: account info + API docs + logout -->
+      <div class="flex flex-col gap-2 border-t border-white/10 p-4">
+        <div v-if="me" class="rounded-xl bg-white/5 px-3 py-2">
+          <p class="truncate text-xs font-medium text-secondary">{{ me.email }}</p>
+          <span class="mt-0.5 inline-block text-[11px] text-primary">{{ me.role }}</span>
+        </div>
+
+        <a
+          v-if="me?.role === 'admin'"
+          href="/docs/api"
+          target="_blank"
+          class="flex w-full items-center gap-3 rounded-xl px-3 py-2 type-mobile-subtext text-secondary/85 hover:bg-white/10"
+        >
+          <i class="pi pi-book text-base" />
+          เอกสาร API
+        </a>
+
         <button
           type="button"
-          class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 type-mobile-body text-secondary/85 hover:bg-white/10"
+          class="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 type-mobile-body text-secondary/90 hover:bg-white/10"
           @click="logout"
         >
           <i class="pi pi-sign-out text-lg" />
@@ -181,69 +192,35 @@ const currentNav = computed(() => navItems.find((n) => n.id === activeSection.va
       @click="mobileMenuOpen = false"
     />
 
-    <!-- Main content -->
-    <div class="flex min-w-0 flex-1 flex-col">
-      <!-- Top bar -->
-      <header
-        class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink/15 bg-surface px-5 py-3.5 md:px-8"
+    <!-- Right Workspace (clean #FFFDF6, no desktop top bar — matches Figma) -->
+    <main class="min-w-0 flex-1 p-5 md:p-8">
+      <!-- Mobile-only menu trigger -->
+      <button
+        type="button"
+        aria-label="เปิดเมนู"
+        class="mb-4 inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border-admin-surface bg-surface px-3.5 type-mobile-subtext font-semibold text-ink md:hidden"
+        @click="mobileMenuOpen = !mobileMenuOpen"
       >
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="เปิดเมนู"
-            class="flex size-10 cursor-pointer items-center justify-center rounded-xl border-admin bg-bg md:hidden"
-            @click="mobileMenuOpen = !mobileMenuOpen"
-          >
-            <i class="pi pi-bars" />
-          </button>
-          <span class="type-mobile-body font-semibold text-ink">
-            {{ currentNav?.label ?? 'Back Office' }}
-          </span>
-        </div>
+        <i class="pi pi-bars" />
+        เมนู
+      </button>
 
-        <div v-if="me" class="flex flex-wrap items-center gap-3">
-          <span class="type-mobile-subtext text-ink">{{ me.email }}</span>
-          <UiBadge :variant="me.role === 'admin' ? 'primary' : 'surface'" size="sm">
-            {{ me.role }}
-          </UiBadge>
-          <a
-            v-if="me.role === 'admin'"
-            href="/docs/api"
-            target="_blank"
-            class="inline-flex items-center gap-1.5 rounded-xl border-admin bg-bg px-3 py-1 type-mobile-subtext font-medium text-ink hover:bg-surface-hover"
-          >
-            <i class="pi pi-book text-sm" />
-            เอกสาร API
-          </a>
-        </div>
-      </header>
+      <p v-if="!me" class="type-mobile-h3">กำลังตรวจสอบการเข้าสู่ระบบ...</p>
 
-      <!-- Workspace -->
-      <main class="flex-1 p-5 md:p-8">
-        <p v-if="!me" class="type-mobile-h3">กำลังตรวจสอบการเข้าสู่ระบบ...</p>
-
-        <AdminOverview
-          v-else-if="activeSection === 'overview'"
-          :is-mock="isMock"
-          :resetting="resetting"
-          @unauthorized="toLogin"
-          @reset-stage="confirmResetStage"
-          @open-events="selectSection('events')"
-        />
-
-        <AdminEvents v-else-if="activeSection === 'events'" @unauthorized="toLogin" />
-
-        <div
-          v-else
-          class="mx-auto mt-10 flex max-w-lg flex-col items-center gap-3 rounded-2xl border-admin bg-surface p-10 text-center shadow-cartoon"
-        >
-          <i :class="currentNav?.icon" class="text-4xl text-primary" />
-          <h2 class="type-mobile-h2 font-semibold text-ink">{{ currentNav?.label }}</h2>
-          <p class="type-mobile-body text-disabled-text">
-            หน้านี้อยู่ในแผนพัฒนาเฟสถัดไป (รอเชื่อมต่อ REST API จาก Backend)
-          </p>
-        </div>
-      </main>
-    </div>
+      <AdminOverview
+        v-else-if="activeSection === 'overview'"
+        :is-mock="isMock"
+        :resetting="resetting"
+        @unauthorized="toLogin"
+        @reset-stage="confirmResetStage"
+        @open-events="selectSection('events')"
+      />
+      <AdminPlayers v-else-if="activeSection === 'players'" />
+      <AdminMonsters v-else-if="activeSection === 'monsters'" />
+      <AdminCosmetics v-else-if="activeSection === 'cosmetics'" @unauthorized="toLogin" />
+      <AdminVotes v-else-if="activeSection === 'votes'" />
+      <AdminEvents v-else-if="activeSection === 'events'" @unauthorized="toLogin" />
+      <AdminSettings v-else-if="activeSection === 'settings'" />
+    </main>
   </div>
 </template>

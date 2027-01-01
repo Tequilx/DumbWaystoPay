@@ -1,19 +1,19 @@
 <script setup lang="ts">
-// Add / edit one question in a PrimeVue Dialog, with image upload to Supabase Storage.
+// Full-page Add / Edit Question form matching Figma "คลังโจทย์" form (1323:5444).
+// Preserves 100% of server validation rules & Supabase Storage image upload. Owner: บอย.
 import { computed, reactive, ref, watch } from 'vue'
-import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
-import InputNumber from 'primevue/inputnumber'
-import InputText from 'primevue/inputtext'
-import Select from 'primevue/select'
-import SelectButton from 'primevue/selectbutton'
-import Textarea from 'primevue/textarea'
-import ToggleSwitch from 'primevue/toggleswitch'
 import { api, ApiError, type AdminCosmetic, type AdminEvent, type EventInput } from '@/lib/api.ts'
 
-const visible = defineModel<boolean>('visible', { required: true })
-const props = defineProps<{ event: AdminEvent | null; cosmetics: AdminCosmetic[] }>()
-const emit = defineEmits<{ saved: [row: AdminEvent, isNew: boolean]; unauthorized: [] }>()
+const props = defineProps<{
+  event: AdminEvent | null
+  cosmetics: AdminCosmetic[]
+}>()
+
+const emit = defineEmits<{
+  saved: [row: AdminEvent, isNew: boolean]
+  cancel: []
+  unauthorized: []
+}>()
 
 const blank = (): EventInput => ({
   title: '',
@@ -27,28 +27,26 @@ const blank = (): EventInput => ({
   audioUrl: null,
   published: true,
 })
+
 const form = reactive<EventInput>(blank())
+const effectNeedInput = ref<string>('')
 const saving = ref(false)
 const uploading = ref(false)
 const error = ref('')
 const fileInput = ref<HTMLInputElement | null>(null)
 
-watch(visible, (open) => {
-  if (!open) return
-  const { id: _id, updatedAt: _u, ...fields } = props.event ?? { id: 0, updatedAt: '', ...blank() }
-  Object.assign(form, fields)
-  error.value = ''
-})
+watch(
+  () => props.event,
+  (ev) => {
+    const { id: _id, updatedAt: _u, ...fields } = ev ?? { id: 0, updatedAt: '', ...blank() }
+    Object.assign(form, fields)
+    effectNeedInput.value = fields.effectNeed === null ? '' : String(fields.effectNeed)
+    error.value = ''
+  },
+  { immediate: true },
+)
 
 const isNew = computed(() => props.event === null)
-const kindOptions = [
-  { label: 'หลอก', value: 'scam' },
-  { label: 'ดี', value: 'good' },
-]
-const categoryOptions = [
-  { label: 'ข้อความ', value: 'message' },
-  { label: 'โทร', value: 'call' },
-]
 
 async function pickImage(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
@@ -77,9 +75,18 @@ async function save() {
   if (!form.title.trim()) return void (error.value = 'กรุณาใส่หัวข้อโจทย์')
   if (form.kind === 'scam' && form.dropCosmeticId === null)
     return void (error.value = 'โจทย์หลอกต้องเลือกเครื่องแต่งกายที่ได้')
+
+  const parsedNeed =
+    effectNeedInput.value.trim() === '' ? null : Number.parseInt(effectNeedInput.value, 10)
+  if (parsedNeed !== null && (Number.isNaN(parsedNeed) || parsedNeed < 1 || parsedNeed > 100)) {
+    return void (error.value = 'ค่าความต้องการต้องอยู่ระหว่าง 1–100 หรือเว้นว่างไว้')
+  }
+
   const input: EventInput = {
     ...form,
     title: form.title.trim(),
+    effectMoney: Number(form.effectMoney) || 0,
+    effectNeed: parsedNeed,
     // Server rules: good questions drop nothing; caller name is for calls only.
     dropCosmeticId: form.kind === 'scam' ? form.dropCosmeticId : null,
     callerName: form.category === 'call' ? form.callerName?.trim() || null : null,
@@ -101,117 +108,254 @@ async function save() {
 </script>
 
 <template>
-  <Dialog
-    v-model:visible="visible"
-    modal
-    :header="isNew ? 'เพิ่มโจทย์' : `แก้ไขโจทย์ #${event?.id}`"
-    :style="{ width: 'min(40rem, 95vw)' }"
-  >
-    <form class="flex flex-col gap-4" @submit.prevent="save">
-      <label class="flex flex-col gap-1">
-        <span>หัวข้อโจทย์</span>
-        <Textarea v-model="form.title" rows="2" auto-resize />
-      </label>
-      <div class="flex flex-wrap gap-6">
-        <div class="flex flex-col gap-1">
-          <span>ชนิด</span>
-          <SelectButton
-            v-model="form.kind"
-            :options="kindOptions"
-            option-label="label"
-            option-value="value"
-            :allow-empty="false"
-          />
+  <section class="flex flex-col gap-5">
+    <!-- Header row -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="flex h-10 cursor-pointer items-center gap-2 rounded-xl border-admin-surface bg-surface px-4 type-mobile-subtext font-semibold text-ink hover:bg-surface-hover"
+          @click="$emit('cancel')"
+        >
+          <i class="pi pi-arrow-left text-sm" />
+          กลับไปคลังโจทย์
+        </button>
+        <h2 class="type-desktop-h3 font-semibold text-ink">
+          {{ isNew ? 'เพิ่มโจทย์ใหม่' : `แก้ไขโจทย์ #${event?.id}` }}
+        </h2>
+      </div>
+    </div>
+
+    <!-- Full-page Figma card -->
+    <form class="overflow-hidden rounded-2xl border-admin-surface bg-white" @submit.prevent="save">
+      <div class="border-b-[1.5px] border-ink bg-yellow px-6 py-3.5">
+        <h3 class="type-mobile-h3 font-semibold text-ink">รายละเอียดโจทย์</h3>
+      </div>
+
+      <div class="grid gap-6 p-6 md:grid-cols-2">
+        <!-- Left column -->
+        <div class="flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="type-mobile-subtext font-semibold text-ink">หัวข้อโจทย์ *</span>
+            <textarea
+              v-model="form.title"
+              rows="3"
+              placeholder="เช่น คุณสนใจลงทุนเพื่อผลกำไร 300% หรือไม่?"
+              class="rounded-xl border-admin-surface bg-white p-3 type-mobile-body text-ink outline-none focus:border-deepblue"
+            />
+          </label>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <span class="type-mobile-subtext font-semibold text-ink">ประเภทโจทย์</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  class="h-11 cursor-pointer rounded-xl border-admin-surface type-mobile-subtext font-semibold transition-colors"
+                  :class="
+                    form.kind === 'scam'
+                      ? 'bg-pink text-ink'
+                      : 'bg-white text-ink hover:bg-surface-hover'
+                  "
+                  @click="form.kind = 'scam'"
+                >
+                  โจทย์หลอก
+                </button>
+                <button
+                  type="button"
+                  class="h-11 cursor-pointer rounded-xl border-admin-surface type-mobile-subtext font-semibold transition-colors"
+                  :class="
+                    form.kind === 'good'
+                      ? 'bg-green text-ink'
+                      : 'bg-white text-ink hover:bg-surface-hover'
+                  "
+                  @click="form.kind = 'good'"
+                >
+                  โจทย์ดี
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <span class="type-mobile-subtext font-semibold text-ink">รูปแบบโจทย์</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  class="h-11 cursor-pointer rounded-xl border-admin-surface type-mobile-subtext font-semibold transition-colors"
+                  :class="
+                    form.category === 'message'
+                      ? 'bg-primary text-ink'
+                      : 'bg-white text-ink hover:bg-surface-hover'
+                  "
+                  @click="form.category = 'message'"
+                >
+                  ข้อความ
+                </button>
+                <button
+                  type="button"
+                  class="h-11 cursor-pointer rounded-xl border-admin-surface type-mobile-subtext font-semibold transition-colors"
+                  :class="
+                    form.category === 'call'
+                      ? 'bg-primary text-ink'
+                      : 'bg-white text-ink hover:bg-surface-hover'
+                  "
+                  @click="form.category = 'call'"
+                >
+                  โทร
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="type-mobile-subtext font-semibold text-ink">
+                เงินที่เปลี่ยน (บาท, ติดลบ = เสียเงิน)
+              </span>
+              <input
+                v-model.number="form.effectMoney"
+                type="number"
+                step="100"
+                class="h-11 rounded-xl border-admin-surface bg-white px-3.5 type-mobile-body text-ink outline-none focus:border-deepblue"
+              />
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span class="type-mobile-subtext font-semibold text-ink">
+                ค่าความต้องการ (ว่าง = ค่ากลาง 10)
+              </span>
+              <input
+                v-model="effectNeedInput"
+                type="number"
+                min="1"
+                max="100"
+                placeholder="10"
+                class="h-11 rounded-xl border-admin-surface bg-white px-3.5 type-mobile-body text-ink outline-none focus:border-deepblue"
+              />
+            </label>
+          </div>
         </div>
-        <div class="flex flex-col gap-1">
-          <span>รูปแบบ</span>
-          <SelectButton
-            v-model="form.category"
-            :options="categoryOptions"
-            option-label="label"
-            option-value="value"
-            :allow-empty="false"
-          />
+
+        <!-- Right column -->
+        <div class="flex flex-col gap-4">
+          <label v-if="form.kind === 'scam'" class="flex flex-col gap-1.5">
+            <span class="type-mobile-subtext font-semibold text-ink">
+              เครื่องแต่งกายที่ได้เมื่อหลงเชื่อ *
+            </span>
+            <select
+              v-model="form.dropCosmeticId"
+              class="h-11 rounded-xl border-admin-surface bg-white px-3.5 type-mobile-body text-ink outline-none focus:border-deepblue"
+            >
+              <option :value="null">-- เลือกเครื่องแต่งกาย --</option>
+              <option v-for="c in cosmetics" :key="c.id" :value="c.id">
+                {{ c.name }} ({{ c.category }})
+              </option>
+            </select>
+          </label>
+
+          <label v-if="form.category === 'call'" class="flex flex-col gap-1.5">
+            <span class="type-mobile-subtext font-semibold text-ink">ชื่อผู้โทร</span>
+            <input
+              v-model="form.callerName"
+              type="text"
+              placeholder="เช่น ธนาคารกรุงเทพ / เบอร์ที่ไม่รู้จัก?"
+              class="h-11 rounded-xl border-admin-surface bg-white px-3.5 type-mobile-body text-ink outline-none focus:border-deepblue"
+            />
+          </label>
+
+          <!-- Image upload -->
+          <div class="flex flex-col gap-1.5">
+            <span class="type-mobile-subtext font-semibold text-ink">รูปภาพ (รูปคนโทร / ไอคอน)</span>
+            <div
+              class="flex flex-wrap items-center gap-4 rounded-xl border-admin-surface bg-bg p-3"
+            >
+              <img
+                v-if="form.callerImageUrl"
+                :src="form.callerImageUrl"
+                alt="ตัวอย่างรูป"
+                class="size-16 rounded-xl border-admin-surface bg-white object-cover"
+              />
+              <div
+                v-else
+                class="flex size-16 items-center justify-center rounded-xl border-2 border-dashed border-ink/40 bg-white text-disabled-text"
+              >
+                <i class="pi pi-image text-xl" />
+              </div>
+
+              <input
+                ref="fileInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                class="hidden"
+                @change="pickImage"
+              />
+
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  :disabled="uploading"
+                  class="cursor-pointer rounded-xl border-admin bg-primary px-4 py-2 type-mobile-subtext font-semibold text-ink hover:bg-primary-hover disabled:opacity-50"
+                  @click="fileInput?.click()"
+                >
+                  {{ uploading ? 'กำลังอัปโหลด...' : form.callerImageUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป' }}
+                </button>
+                <button
+                  v-if="form.callerImageUrl"
+                  type="button"
+                  class="cursor-pointer rounded-xl border-admin-surface bg-white px-3 py-2 type-mobile-subtext text-ink hover:bg-surface-hover"
+                  @click="form.callerImageUrl = null"
+                >
+                  เอารูปออก
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span class="type-mobile-subtext font-semibold text-ink">ลิงก์ไฟล์เสียง (ถ้ามี)</span>
+            <input
+              v-model="form.audioUrl"
+              type="url"
+              placeholder="https://..."
+              class="h-11 rounded-xl border-admin-surface bg-white px-3.5 type-mobile-body text-ink outline-none focus:border-deepblue"
+            />
+          </label>
+
+          <!-- Published switch -->
+          <label class="mt-1 flex cursor-pointer items-center gap-3">
+            <input v-model="form.published" type="checkbox" class="size-5 accent-deepblue" />
+            <span class="type-mobile-subtext font-semibold text-ink">
+              {{ form.published ? 'เผยแพร่ (ใช้สุ่มในเกมได้)' : 'ฉบับร่าง (ยังไม่ใช้ในเกม)' }}
+            </span>
+          </label>
         </div>
       </div>
-      <div class="flex flex-wrap gap-4">
-        <label class="flex flex-col gap-1">
-          <span>เงินที่เปลี่ยนเมื่อตกลง (บาท, ติดลบ = เสียเงิน)</span>
-          <InputNumber v-model="form.effectMoney" show-buttons :step="100" />
-        </label>
-        <label class="flex flex-col gap-1">
-          <span>ค่าความต้องการต่อข้อ (ว่าง = ค่ากลาง)</span>
-          <InputNumber v-model="form.effectNeed" :min="1" :max="100" />
-        </label>
-      </div>
-      <label v-if="form.kind === 'scam'" class="flex flex-col gap-1">
-        <span>เครื่องแต่งกายที่ได้เมื่อหลงเชื่อ</span>
-        <Select
-          v-model="form.dropCosmeticId"
-          :options="cosmetics"
-          option-label="name"
-          option-value="id"
-          placeholder="เลือกเครื่องแต่งกาย"
-          filter
-        />
-      </label>
-      <label v-if="form.category === 'call'" class="flex flex-col gap-1">
-        <span>ชื่อคนโทร</span>
-        <InputText v-model="form.callerName" />
-      </label>
-      <div class="flex flex-col gap-2">
-        <span>รูปภาพ (รูปคนโทรหรือโลโก้)</span>
-        <div class="flex items-center gap-4">
-          <img
-            v-if="form.callerImageUrl"
-            :src="form.callerImageUrl"
-            alt="ตัวอย่างรูป"
-            class="h-20 w-20 rounded-xl border-2 border-ink object-cover"
-          />
-          <input
-            ref="fileInput"
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
-            class="hidden"
-            @change="pickImage"
-          />
-          <Button
-            type="button"
-            :label="form.callerImageUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'"
-            icon="pi pi-upload"
-            severity="secondary"
-            :loading="uploading"
-            @click="fileInput?.click()"
-          />
-          <Button
-            v-if="form.callerImageUrl"
-            type="button"
-            label="เอารูปออก"
-            severity="secondary"
-            text
-            @click="form.callerImageUrl = null"
-          />
-        </div>
-      </div>
-      <label class="flex flex-col gap-1">
-        <span>ลิงก์ไฟล์เสียง (ถ้ามี)</span>
-        <InputText v-model="form.audioUrl" placeholder="https://..." />
-      </label>
-      <label class="flex items-center gap-3">
-        <ToggleSwitch v-model="form.published" />
-        <span>{{ form.published ? 'เผยแพร่ (ใช้ในเกมได้)' : 'ฉบับร่าง (ยังไม่ใช้ในเกม)' }}</span>
-      </label>
-      <p v-if="error" class="text-orange-pressed" role="alert">{{ error }}</p>
-      <div class="flex justify-end gap-2">
-        <Button type="button" label="ยกเลิก" severity="secondary" text @click="visible = false" />
-        <Button
+
+      <p
+        v-if="error"
+        class="px-6 pb-3 type-mobile-subtext font-medium text-orange-pressed"
+        role="alert"
+      >
+        {{ error }}
+      </p>
+
+      <!-- Form footer -->
+      <div class="flex justify-end gap-3 border-t-[1.5px] border-ink bg-disabled-bg/60 px-6 py-4">
+        <button
+          type="button"
+          class="cursor-pointer rounded-xl border-admin-surface bg-white px-6 py-2.5 type-mobile-subtext font-semibold text-ink hover:bg-surface-hover"
+          @click="$emit('cancel')"
+        >
+          ยกเลิก
+        </button>
+        <button
           type="submit"
-          label="บันทึก"
-          icon="pi pi-check"
-          :loading="saving"
-          :disabled="uploading"
-        />
+          :disabled="saving || uploading"
+          class="cursor-pointer rounded-xl border-admin bg-orange px-6 py-2.5 type-mobile-subtext font-semibold text-ink shadow-cartoon hover:bg-orange-hover active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+        >
+          {{ saving ? 'กำลังบันทึก...' : 'บันทึกโจทย์' }}
+        </button>
       </div>
     </form>
-  </Dialog>
+  </section>
 </template>
