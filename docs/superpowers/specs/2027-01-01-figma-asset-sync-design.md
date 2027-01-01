@@ -97,3 +97,20 @@ names are not in Figma: Claude proposes them in the JSON, Kaiwhan corrects in Ba
 
 Exact crop/scale code, manifest field names, how the fitting-room measurement handles rotation, note text
 on the Figma page, PR description format.
+
+## Implementation notes (1 Jan 2027, decided while building)
+
+- Kaiwhan's Procreate canvases are often **sheets**: several cosmetics (or all four desire items) on one
+  2388×1668 canvas. Each asset frame on the `Assets` page is therefore a **crop window** (a clipped frame
+  holding the whole sheet image, moved so only one drawing shows). A frame whose own fill is an image works too.
+- The Figma MCP `export` bakes an opaque background into PNGs, so the sync never uses exports. It reads each
+  frame's crop window with `apps/server/src/assets/figma-reader.js`, downloads the original image, and cuts
+  the window locally. Pieces of neighbouring drawings that a window edge cuts through are dropped.
+- Change detection uses `<imageHash>:<crop window>`, so moving a window also re-exports the asset.
+- `ui/*` keeps up to 2400 px (full-screen backgrounds); everything else 1024 px.
+- Blur warning thresholds: cosmetic 300 px (cosmetics are drawn at a fraction of the monster's size).
+- Fit positions: x, y = cosmetic centre as a fraction of the monster frame, allowed range −1..2 (a pet floats
+  beside the monster); scale = cosmetic width / monster width; rotation in degrees clockwise. The shared
+  schema was widened from 0..1 to −1..2 for this.
+- First sync: 106 assets, 72 cosmetics (ids 1–12 reuse the old sample rows by category; 4, 8 and 11 were
+  renamed to match the art), one fitting room `fit/1/form4` measured from the Badend iPad screen.
