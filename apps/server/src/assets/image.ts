@@ -11,13 +11,7 @@ export async function processImage(
   input: Buffer,
   maxEdge: number = MAX_EDGE,
   crop?: CropWindow,
-): Promise<{
-  png: Buffer
-  width: number
-  height: number
-  sourceLongEdge: number
-  art: CropWindow
-} | null> {
+): Promise<{ png: Buffer; width: number; height: number; sourceLongEdge: number; art: CropWindow } | null> {
   const src = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   let { data } = src
   let { width, height } = src.info
@@ -35,12 +29,7 @@ export async function processImage(
     const h = y1 - y0
     const out = Buffer.alloc(w * h * channels)
     for (let y = 0; y < h; y++)
-      data.copy(
-        out,
-        y * w * channels,
-        ((y0 + y) * width + x0) * channels,
-        ((y0 + y) * width + x1) * channels,
-      )
+      data.copy(out, y * w * channels, ((y0 + y) * width + x0) * channels, ((y0 + y) * width + x1) * channels)
     // Sheets hold several drawings; drop neighbours cut by a window edge that lies inside the canvas.
     dropCutPieces(out, w, h, channels, {
       top: y0 > 0,
@@ -55,10 +44,7 @@ export async function processImage(
     oy = y0
   }
 
-  let left = width,
-    top = height,
-    right = -1,
-    bottom = -1
+  let left = width, top = height, right = -1, bottom = -1
   for (let y = 0; y < height; y++) {
     const row = y * width * channels
     for (let x = 0; x < width; x++) {
@@ -114,12 +100,7 @@ function dropCutPieces(
       size++
       const x = i % width
       const y = (i - x) / width
-      if (
-        (edges.top && y === 0) ||
-        (edges.bottom && y === height - 1) ||
-        (edges.left && x === 0) ||
-        (edges.right && x === width - 1)
-      )
+      if ((edges.top && y === 0) || (edges.bottom && y === height - 1) || (edges.left && x === 0) || (edges.right && x === width - 1))
         touches = true
       for (let dy = -1; dy <= 1; dy++)
         for (let dx = -1; dx <= 1; dx++) {

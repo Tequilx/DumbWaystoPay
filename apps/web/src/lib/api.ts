@@ -102,65 +102,13 @@ function queryString(q: object): string {
   return s ? `?${s}` : ''
 }
 
-/** GET /api/card/:token */
-export interface MonsterCard {
-  monsterName: string
-  monsterId: number
-  species: string
-  cardBackText: string
-  form: 1 | 2 | 3 | 4
-  /** Monster image of the final form. */
-  imageUrl: string | null
-  need: number
-  money: number
-  result: 'win' | 'lose' | 'special'
-  endedAt: string | null
-  /** In the order they were won. position null = use the category default in @dwtp/shared. */
-  cosmetics: {
-    id: number
-    name: string
-    category: string
-    imageUrl: string | null
-    position: { x: number; y: number; scale: number; rotation: number } | null
-  }[]
-}
-
-/** GET /api/admin/stats */
-export interface AdminStats {
-  /** Games played, aborted games left out. */
-  players: number
-  /** Games that reached the ending. */
-  finished: number
-  /** win + special */
-  wins: number
-  special: number
-  losses: number
-  /** Distinct voter names across all games. */
-  totalVoters: number
-  votersNow: number
-  tvNow: number
-  /** Most-chosen desire item; null before any game. */
-  topItem: { id: number; name: string; count: number } | null
-  /** The game on stage now; null when the room is not running. */
-  current: {
-    phase: string
-    gameId: string | null
-    round: number
-    monsterName: string
-    need: number
-    money: number
-  } | null
-}
-
 export const api = {
   health: () => apiFetch<{ ok: boolean; db: 'ok' | 'off' | 'error' }>('/health'),
   time: () => apiFetch<{ now: number }>('/time'),
   monsters: () => apiFetch<{ data: Monster[]; total: number }>('/monsters'),
   publicEvents: (q: { search?: string; page?: number }) =>
     apiFetch<Page<PublicEvent>>(`/events${queryString(q)}`),
-  /** Monster card of a finished game (404 = wrong token or the game is not over). */
-  card: (token: string) => apiFetch<MonsterCard>(`/card/${encodeURIComponent(token)}`),
-  // TODO(Kaiwhan): /voter-card/:gameId/:voterId once the server adds it.
+  // TODO(Kaiwhan): typed functions for /card/:token and /voter-card as the server adds them.
 
   // Back Office (needs login; a 401 ApiError means "show the login form")
   login: (email: string, password: string) =>
@@ -177,8 +125,6 @@ export const api = {
     apiFetch<AdminEvent>(`/admin/events/${id}`, { method: 'PUT', body: JSON.stringify(input) }),
   deleteEvent: (id: number) =>
     apiFetch<{ ok: boolean }>(`/admin/events/${id}`, { method: 'DELETE' }),
-  /** Back Office overview page. */
-  adminStats: () => apiFetch<AdminStats>('/admin/stats'),
   adminCosmetics: () => apiFetch<{ data: AdminCosmetic[] }>('/admin/cosmetics'),
   /** Upload an image to Supabase Storage; returns its public URL. */
   uploadImage: (file: File) => {

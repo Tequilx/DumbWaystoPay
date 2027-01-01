@@ -3,13 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  ContentBundle,
-  contentProblems,
-  CosmeticPositionContent,
-  EventContent,
-  EventInput,
-} from './content.ts'
+import { ContentBundle, contentProblems, CosmeticPositionContent, EventContent, EventInput } from './content.ts'
 
 const read = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'))

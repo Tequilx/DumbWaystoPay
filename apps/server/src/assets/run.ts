@@ -2,15 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ContentBundle, contentProblems } from '@dwtp/shared/content'
-import {
-  applyFit,
-  applyUrl,
-  fitPositions,
-  measureFit,
-  type ArtBox,
-  type ContentFiles,
-  type IncomingFit,
-} from './content.ts'
+import { applyFit, applyUrl, fitPositions, measureFit, type ArtBox, type ContentFiles, type IncomingFit } from './content.ts'
 import { processImage, type CropWindow } from './image.ts'
 import { outputFor, parseAssetPath } from './paths.ts'
 
@@ -18,14 +10,7 @@ export type Incoming = {
   assets: { path: string; nodeId: string; hash: string; file: string; crop?: CropWindow }[]
   fits: IncomingFit[]
 }
-export type ManifestEntry = {
-  nodeId: string
-  hash: string
-  file: string
-  width: number
-  height: number
-  art?: ArtBox
-}
+export type ManifestEntry = { nodeId: string; hash: string; file: string; width: number; height: number; art?: ArtBox }
 export type Report = {
   added: string[]
   changed: string[]
@@ -53,25 +38,13 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
     if (!existsSync(file) || readFileSync(file, 'utf8') !== text) writeFileSync(file, text)
   }
 
-  const incoming: Incoming = JSON.parse(
-    readFileSync(path.join(incomingDir, 'incoming.json'), 'utf8'),
-  )
+  const incoming: Incoming = JSON.parse(readFileSync(path.join(incomingDir, 'incoming.json'), 'utf8'))
   const manifestFile = dataPath('assets-manifest.json')
-  const manifest: Record<string, ManifestEntry> = existsSync(manifestFile)
-    ? JSON.parse(readFileSync(manifestFile, 'utf8'))
-    : {}
+  const manifest: Record<string, ManifestEntry> = existsSync(manifestFile) ? JSON.parse(readFileSync(manifestFile, 'utf8')) : {}
   const content = Object.fromEntries(
     Object.entries(FILES).map(([k, f]) => [k, readJson(f)]),
   ) as ContentFiles
-  const r: Report = {
-    added: [],
-    changed: [],
-    unchanged: [],
-    skipped: [],
-    warnings: [],
-    missing: [],
-    callers: [],
-  }
+  const r: Report = { added: [], changed: [], unchanged: [], skipped: [], warnings: [], missing: [], callers: [] }
 
   for (const a of incoming.assets ?? []) {
     const target = parseAssetPath(a.path)
@@ -85,30 +58,17 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
     if (old && old.hash === a.hash && old.art && existsSync(abs)) {
       r.unchanged.push(a.path)
     } else {
-      const img = await processImage(
-        readFileSync(path.join(incomingDir, a.file)),
-        out.maxEdge,
-        a.crop,
-      )
+      const img = await processImage(readFileSync(path.join(incomingDir, a.file)), out.maxEdge, a.crop)
       if (!img) {
         r.warnings.push(`${a.path}: image is fully transparent, skipped`)
         continue
       }
       mkdirSync(path.dirname(abs), { recursive: true })
       writeFileSync(abs, img.png)
-      manifest[a.path] = {
-        nodeId: a.nodeId,
-        hash: a.hash,
-        file: out.file,
-        width: img.width,
-        height: img.height,
-        art: img.art,
-      }
+      manifest[a.path] = { nodeId: a.nodeId, hash: a.hash, file: out.file, width: img.width, height: img.height, art: img.art }
       ;(old ? r.changed : r.added).push(a.path)
       if (img.sourceLongEdge < out.minDisplay)
-        r.warnings.push(
-          `${a.path}: source is ${img.sourceLongEdge}px, screens show it up to ${out.minDisplay}px (may look blurry)`,
-        )
+        r.warnings.push(`${a.path}: source is ${img.sourceLongEdge}px, screens show it up to ${out.minDisplay}px (may look blurry)`)
     }
     if (target.kind === 'caller') r.callers.push(`${a.path} → ${out.url}`)
     if (out.url) r.warnings.push(...applyUrl(content, target, out.url))
@@ -125,13 +85,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
   }
   for (const f of incoming.fits ?? []) {
     const { frame, warnings } = measureFit(f, artOf)
-    r.warnings.push(
-      ...warnings,
-      ...applyFit(
-        content,
-        fitPositions(frame, () => frame.monster.width),
-      ),
-    )
+    r.warnings.push(...warnings, ...applyFit(content, fitPositions(frame, () => frame.monster.width)))
   }
 
   const bundle = ContentBundle.parse({
@@ -142,8 +96,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
   const problems = contentProblems(bundle)
   if (problems.length) throw new Error('content JSON has problems:\n' + problems.join('\n'))
 
-  for (const [k, f] of Object.entries(FILES))
-    writeIfChanged(dataPath(f), content[k as keyof ContentFiles])
+  for (const [k, f] of Object.entries(FILES)) writeIfChanged(dataPath(f), content[k as keyof ContentFiles])
   const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)))
   writeIfChanged(manifestFile, sorted)
   return r
@@ -151,9 +104,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
 
 export function reportMarkdown(r: Report): string {
   const section = (title: string, lines: string[]) =>
-    lines.length
-      ? `### ${title} (${lines.length})\n\n${lines.map((l) => `- ${l}`).join('\n')}\n`
-      : ''
+    lines.length ? `### ${title} (${lines.length})\n\n${lines.map((l) => `- ${l}`).join('\n')}\n` : ''
   return [
     section('Added', r.added),
     section('Changed', r.changed),
@@ -162,7 +113,5 @@ export function reportMarkdown(r: Report): string {
     section('In the manifest but not in Figma', r.missing),
     section('Caller portraits to assign to events', r.callers),
     `Unchanged: ${r.unchanged.length}\n`,
-  ]
-    .filter(Boolean)
-    .join('\n')
+  ].filter(Boolean).join('\n')
 }
