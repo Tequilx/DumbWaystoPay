@@ -62,5 +62,7 @@ export const ERROR_CODES = [
   'VOTE_INVALID',
   'RATE_LIMITED',
   'GAME_BUSY',
+  /** chooseItem: the item does not exist, was deleted, or its monster was deleted. */
+  'ITEM_INVALID',
 ] as const
 export type ErrorCode = (typeof ERROR_CODES)[number]
