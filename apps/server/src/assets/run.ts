@@ -3,11 +3,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ContentBundle, contentProblems } from '@dwtp/shared/content'
 import { applyFit, applyUrl, fitPositions, type ContentFiles, type FitFrame } from './content.ts'
-import { processImage } from './image.ts'
+import { processImage, type CropWindow } from './image.ts'
 import { outputFor, parseAssetPath } from './paths.ts'
 
 export type Incoming = {
-  assets: { path: string; nodeId: string; hash: string; file: string }[]
+  assets: { path: string; nodeId: string; hash: string; file: string; crop?: CropWindow }[]
   fits: FitFrame[]
 }
 export type ManifestEntry = { nodeId: string; hash: string; file: string; width: number; height: number }
@@ -58,7 +58,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
     if (old && old.hash === a.hash && existsSync(abs)) {
       r.unchanged.push(a.path)
     } else {
-      const img = await processImage(readFileSync(path.join(incomingDir, a.file)), out.maxEdge)
+      const img = await processImage(readFileSync(path.join(incomingDir, a.file)), out.maxEdge, a.crop)
       if (!img) {
         r.warnings.push(`${a.path}: image is fully transparent, skipped`)
         continue

@@ -74,3 +74,19 @@ test('fit frames become cosmetic positions', async () => {
   await runApply({ incomingDir: inc, repoRoot: root })
   assert.deepEqual(json(root, 'cosmetics.json')[0].positions, [{ monsterId: 1, form: 2, x: 0.5, y: 0.25, scale: 0.5, rotation: 0 }])
 })
+
+test('an asset can be a crop window into a shared sheet', async () => {
+  const { root, inc } = await setup([{ path: 'cosmetic/head/1', hash: 'h', w: 10, h: 10 }])
+  const item = await sharp({ create: { width: 300, height: 200, channels: 4, background: { r: 9, g: 9, b: 9, alpha: 1 } } }).png().toBuffer()
+  const sheet = await sharp({ create: { width: 2388, height: 1668, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: item, left: 100, top: 100 }, { input: item, left: 100, top: 600 }])
+    .png()
+    .toBuffer()
+  writeFileSync(path.join(inc, '0.png'), sheet)
+  const list = JSON.parse(readFileSync(path.join(inc, 'incoming.json'), 'utf8'))
+  list.assets[0].crop = { x: 96, y: 96, w: 308, h: 208 }
+  writeFileSync(path.join(inc, 'incoming.json'), JSON.stringify(list))
+  await runApply({ incomingDir: inc, repoRoot: root })
+  const entry = json(root, 'assets-manifest.json')['cosmetic/head/1']
+  assert.deepEqual([entry.width, entry.height], [300, 200])
+})

@@ -43,3 +43,22 @@ test('accepts a larger long-edge limit', async () => {
   const out = await processImage(await canvas(3000, 1000, 1).png().toBuffer(), 2400)
   assert.deepEqual([out?.width, out?.height], [2400, 800])
 })
+
+test('a crop window drops pieces of neighbours cut by its edge', async () => {
+  const a = await canvas(200, 200, 1).png().toBuffer()
+  const b = await canvas(300, 100, 1).png().toBuffer()
+  const sheet = await canvas(2388, 1668, 0)
+    .composite([
+      { input: a, left: 500, top: 500 },
+      { input: b, left: 650, top: 300 }, // neighbour reaching into the window's top-right
+    ])
+    .png()
+    .toBuffer()
+  const out = await processImage(sheet, 1024, { x: 496, y: 380, w: 208, h: 324 })
+  assert.deepEqual([out?.width, out?.height], [200, 200])
+})
+
+test('a window on the canvas edge keeps art that touches it', async () => {
+  const out = await processImage(await canvas(400, 300, 1).png().toBuffer(), 1024, { x: 0, y: 0, w: 400, h: 300 })
+  assert.deepEqual([out?.width, out?.height], [400, 300])
+})
