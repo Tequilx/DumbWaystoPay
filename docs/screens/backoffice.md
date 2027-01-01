@@ -6,6 +6,7 @@
 ## อุปกรณ์
 - Desktop/Notebook ของทีมงาน
 - Figma: หน้า `Backoffice-Edit` (1171:5669) และ section `design-backoffice-version2` (943:14704)
+- รูปที่มีแล้วและวิธีใช้: `docs/assets.md` หัวข้อ "มีรูปอะไรแล้ว"
 
 ## หน้าและความสำคัญ
 
