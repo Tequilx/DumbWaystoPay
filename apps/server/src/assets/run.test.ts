@@ -67,13 +67,23 @@ test('reports manifest paths missing from Figma', async () => {
   assert.ok(json(root, 'assets-manifest.json')['reward/1'], 'missing entries are kept')
 })
 
-test('fit frames become cosmetic positions', async () => {
-  const { root, inc } = await setup([], [
-    { monsterId: 1, form: 2, monster: { x: 0, y: 0, width: 500, height: 400 }, cosmetics: [{ cosmeticId: 1, cx: 250, cy: 100, width: 250, rotation: 0 }] },
+test('fit frames become cosmetic positions, measured on the trimmed art', async () => {
+  // monster/1/form2 is a 500x400 image pulled in the same run; its fitting-room frame has 50 px padding
+  const piece = { image: 'm', k: 1, rx: 50, ry: 50, rotation: 0 }
+  const { root, inc } = await setup([{ path: 'monster/1/form2', hash: 'm:0,0,500,400', w: 500, h: 400 }], [
+    {
+      monsterId: 1,
+      form: 2,
+      monster: { ...piece, path: 'monster/1/form2', cx: 300, cy: 250, width: 600, height: 500 },
+      cosmetics: [{ ...piece, path: 'cosmetic/head/1', cosmeticId: 1, rx: 0, ry: 0, cx: 300, cy: 150, width: 250, height: 100 }],
+    },
   ])
-  await runApply({ incomingDir: inc, repoRoot: root })
+  const r = await runApply({ incomingDir: inc, repoRoot: root })
   const positions = json(root, 'cosmetics.json')[0].positions as { form: number }[]
+  // cosmetic/head/1 has no pulled image here, so its frame is used and the report says so
+  assert.ok(r.warnings.some((w) => w.includes('cosmetic/head/1 has no pulled image')))
   assert.deepEqual(positions.find((p) => p.form === 2), { monsterId: 1, form: 2, x: 0.5, y: 0.25, scale: 0.5, rotation: 0 })
+  assert.deepEqual(json(root, 'assets-manifest.json')['monster/1/form2'].art, { x: 0, y: 0, w: 500, h: 400 })
 })
 
 test('an asset can be a crop window into a shared sheet', async () => {

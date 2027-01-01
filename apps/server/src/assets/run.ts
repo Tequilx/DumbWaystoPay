@@ -2,15 +2,15 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { ContentBundle, contentProblems } from '@dwtp/shared/content'
-import { applyFit, applyUrl, fitPositions, type ContentFiles, type FitFrame } from './content.ts'
+import { applyFit, applyUrl, fitPositions, measureFit, type ArtBox, type ContentFiles, type IncomingFit } from './content.ts'
 import { processImage, type CropWindow } from './image.ts'
 import { outputFor, parseAssetPath } from './paths.ts'
 
 export type Incoming = {
   assets: { path: string; nodeId: string; hash: string; file: string; crop?: CropWindow }[]
-  fits: FitFrame[]
+  fits: IncomingFit[]
 }
-export type ManifestEntry = { nodeId: string; hash: string; file: string; width: number; height: number }
+export type ManifestEntry = { nodeId: string; hash: string; file: string; width: number; height: number; art?: ArtBox }
 export type Report = {
   added: string[]
   changed: string[]
@@ -55,7 +55,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
     const out = outputFor(target)
     const abs = path.join(repoRoot, out.file)
     const old = manifest[a.path]
-    if (old && old.hash === a.hash && existsSync(abs)) {
+    if (old && old.hash === a.hash && old.art && existsSync(abs)) {
       r.unchanged.push(a.path)
     } else {
       const img = await processImage(readFileSync(path.join(incomingDir, a.file)), out.maxEdge, a.crop)
@@ -65,7 +65,7 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
       }
       mkdirSync(path.dirname(abs), { recursive: true })
       writeFileSync(abs, img.png)
-      manifest[a.path] = { nodeId: a.nodeId, hash: a.hash, file: out.file, width: img.width, height: img.height }
+      manifest[a.path] = { nodeId: a.nodeId, hash: a.hash, file: out.file, width: img.width, height: img.height, art: img.art }
       ;(old ? r.changed : r.added).push(a.path)
       if (img.sourceLongEdge < out.minDisplay)
         r.warnings.push(`${a.path}: source is ${img.sourceLongEdge}px, screens show it up to ${out.minDisplay}px (may look blurry)`)
@@ -77,9 +77,16 @@ export async function runApply(opts: { incomingDir: string; repoRoot: string }):
   const seen = new Set((incoming.assets ?? []).map((a) => a.path))
   r.missing = Object.keys(manifest).filter((p) => !seen.has(p))
 
-  // Scale is the cosmetic's width as a fraction of the monster frame's width.
-  for (const f of incoming.fits ?? [])
-    r.warnings.push(...applyFit(content, fitPositions(f, () => f.monster.width)))
+  // Measured on each piece's trimmed art (from the manifest, when it is the same image).
+  // Scale is the cosmetic's width as a fraction of the monster's width.
+  const artOf = (p: string, image: string) => {
+    const e = manifest[p]
+    return e?.art && e.hash.startsWith(`${image}:`) ? e.art : null
+  }
+  for (const f of incoming.fits ?? []) {
+    const { frame, warnings } = measureFit(f, artOf)
+    r.warnings.push(...warnings, ...applyFit(content, fitPositions(frame, () => frame.monster.width)))
+  }
 
   const bundle = ContentBundle.parse({
     settings: readJson('settings.json'),

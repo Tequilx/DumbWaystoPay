@@ -11,11 +11,13 @@ export async function processImage(
   input: Buffer,
   maxEdge: number = MAX_EDGE,
   crop?: CropWindow,
-): Promise<{ png: Buffer; width: number; height: number; sourceLongEdge: number } | null> {
+): Promise<{ png: Buffer; width: number; height: number; sourceLongEdge: number; art: CropWindow } | null> {
   const src = await sharp(input).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   let { data } = src
   let { width, height } = src.info
   const channels = src.info.channels
+  let ox = 0
+  let oy = 0
 
   if (crop) {
     const x0 = Math.max(0, Math.round(crop.x))
@@ -38,6 +40,8 @@ export async function processImage(
     data = out
     width = w
     height = h
+    ox = x0
+    oy = y0
   }
 
   let left = width, top = height, right = -1, bottom = -1
@@ -59,10 +63,19 @@ export async function processImage(
     .resize({ width: maxEdge, height: maxEdge, fit: 'inside', withoutEnlargement: true })
     .png({ compressionLevel: 9 })
     .toBuffer({ resolveWithObject: true })
-  return { png, width: outInfo.width, height: outInfo.height, sourceLongEdge: Math.max(w, h) }
+  return {
+    png,
+    width: outInfo.width,
+    height: outInfo.height,
+    sourceLongEdge: Math.max(w, h),
+    art: { x: ox + left, y: oy + top, w, h },
+  }
 }
 
-/** Clears every visible pixel connected to the given edges (flood fill, 8-neighbours). */
+/**
+ * Clears neighbours' pieces: every visible region (8-neighbours) that touches one of the given
+ * edges, except the largest region in the window, which is the drawing the window is for.
+ */
 function dropCutPieces(
   data: Buffer,
   width: number,
@@ -70,32 +83,43 @@ function dropCutPieces(
   channels: number,
   edges: { top: boolean; left: boolean; bottom: boolean; right: boolean },
 ) {
-  const seen = new Uint8Array(width * height)
+  const label = new Int32Array(width * height)
+  const sizes = [0]
+  const cut = [false]
   const stack: number[] = []
-  const push = (x: number, y: number) => {
-    const i = y * width + x
-    if (seen[i] || data[i * channels + 3]! <= ALPHA_MIN) return
-    seen[i] = 1
-    stack.push(i)
+  const visible = (i: number) => data[i * channels + 3]! > ALPHA_MIN
+  for (let start = 0; start < label.length; start++) {
+    if (label[start] || !visible(start)) continue
+    const id = sizes.length
+    let size = 0
+    let touches = false
+    label[start] = id
+    stack.push(start)
+    while (stack.length) {
+      const i = stack.pop()!
+      size++
+      const x = i % width
+      const y = (i - x) / width
+      if ((edges.top && y === 0) || (edges.bottom && y === height - 1) || (edges.left && x === 0) || (edges.right && x === width - 1))
+        touches = true
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx
+          const ny = y + dy
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
+          const j = ny * width + nx
+          if (label[j] || !visible(j)) continue
+          label[j] = id
+          stack.push(j)
+        }
+    }
+    sizes.push(size)
+    cut.push(touches)
   }
-  for (let x = 0; x < width; x++) {
-    if (edges.top) push(x, 0)
-    if (edges.bottom) push(x, height - 1)
-  }
-  for (let y = 0; y < height; y++) {
-    if (edges.left) push(0, y)
-    if (edges.right) push(width - 1, y)
-  }
-  while (stack.length) {
-    const i = stack.pop()!
-    data[i * channels + 3] = 0
-    const x = i % width
-    const y = (i - x) / width
-    for (let dy = -1; dy <= 1; dy++)
-      for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx
-        const ny = y + dy
-        if (nx >= 0 && ny >= 0 && nx < width && ny < height) push(nx, ny)
-      }
+  let keep = 0
+  for (let id = 1; id < sizes.length; id++) if (sizes[id]! > (sizes[keep] ?? 0)) keep = id
+  for (let i = 0; i < label.length; i++) {
+    const id = label[i]!
+    if (id && id !== keep && cut[id]) data[i * channels + 3] = 0
   }
 }

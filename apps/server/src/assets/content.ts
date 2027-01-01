@@ -61,6 +61,70 @@ export type FitFrame = {
   monster: { x: number; y: number; width: number; height: number }
   cosmetics: FitCosmetic[]
 }
+/**
+ * One frame inside a Figma fitting room, as figma-reader.js reads it: the frame's centre and size in
+ * fitting-room pixels, its clockwise rotation, and where its image sits inside it (rx, ry: the image's
+ * top-left in the frame's own pixels; k: frame pixels per source-image pixel).
+ */
+export type FitPiece = {
+  path: string
+  image: string
+  cx: number
+  cy: number
+  width: number
+  height: number
+  rotation: number
+  rx: number
+  ry: number
+  k: number
+}
+export type IncomingFit = {
+  monsterId: number
+  form: 1 | 2 | 3 | 4
+  monster: FitPiece
+  cosmetics: (FitPiece & { cosmeticId: number })[]
+}
+/** Where an asset's kept (trimmed) art sits in its source image, in source pixels. */
+export type ArtBox = { x: number; y: number; w: number; h: number }
+
+/**
+ * Screens draw the trimmed PNGs, so positions are measured on the art inside each frame,
+ * not on the frame: padding around a drawing must not shift or resize it.
+ */
+export function measureFit(
+  f: IncomingFit,
+  artOf: (path: string, image: string) => ArtBox | null,
+): { frame: FitFrame; warnings: string[] } {
+  const warnings: string[] = []
+  const art = (p: FitPiece) => {
+    const a = artOf(p.path, p.image)
+    if (!a) {
+      warnings.push(`fit/${f.monsterId}/form${f.form}: ${p.path} has no pulled image to measure, used its frame`)
+      return { cx: p.cx, cy: p.cy, width: p.width, height: p.height }
+    }
+    const w = a.w * p.k
+    const h = a.h * p.k
+    const ox = p.rx + a.x * p.k + w / 2 - p.width / 2
+    const oy = p.ry + a.y * p.k + h / 2 - p.height / 2
+    const t = (p.rotation * Math.PI) / 180
+    return { cx: p.cx + ox * Math.cos(t) - oy * Math.sin(t), cy: p.cy + ox * Math.sin(t) + oy * Math.cos(t), width: w, height: h }
+  }
+  const m = art(f.monster)
+  const r2 = (n: number) => round(n, 2)
+  return {
+    frame: {
+      monsterId: f.monsterId,
+      form: f.form,
+      monster: { x: r2(m.cx - m.width / 2), y: r2(m.cy - m.height / 2), width: r2(m.width), height: r2(m.height) },
+      cosmetics: f.cosmetics.map((c) => {
+        const b = art(c)
+        return { cosmeticId: c.cosmeticId, cx: r2(b.cx), cy: r2(b.cy), width: r2(b.width), rotation: c.rotation }
+      }),
+    },
+    warnings,
+  }
+}
+
 export type Position = { monsterId: number; form: number; x: number; y: number; scale: number; rotation: number }
 export type FitResult = { cosmeticId: number; position: Position }
 

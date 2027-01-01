@@ -62,3 +62,19 @@ test('a window on the canvas edge keeps art that touches it', async () => {
   const out = await processImage(await canvas(400, 300, 1).png().toBuffer(), 1024, { x: 0, y: 0, w: 400, h: 300 })
   assert.deepEqual([out?.width, out?.height], [400, 300])
 })
+
+test('a snug window keeps the drawing that touches its edges', async () => {
+  const a = await canvas(200, 200, 1).png().toBuffer()
+  const sheet = await canvas(2388, 1668, 0).composite([{ input: a, left: 500, top: 500 }]).png().toBuffer()
+  const exact = await processImage(sheet, 1024, { x: 500, y: 500, w: 200, h: 200 })
+  assert.deepEqual([exact?.width, exact?.height], [200, 200])
+  const tight = await processImage(sheet, 1024, { x: 501, y: 500, w: 198, h: 200 })
+  assert.deepEqual([tight?.width, tight?.height], [198, 200])
+})
+
+test('reports where the kept art sits in the source image', async () => {
+  const a = await canvas(200, 100, 1).png().toBuffer()
+  const sheet = await canvas(2388, 1668, 0).composite([{ input: a, left: 500, top: 600 }]).png().toBuffer()
+  const out = await processImage(sheet, 1024, { x: 480, y: 580, w: 260, h: 160 })
+  assert.deepEqual(out?.art, { x: 500, y: 600, w: 200, h: 100 })
+})

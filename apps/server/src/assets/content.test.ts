@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { applyFit, applyUrl, fitPositions, type ContentFiles } from './content.ts'
+import { applyFit, applyUrl, fitPositions, measureFit, type ContentFiles } from './content.ts'
 import { parseAssetPath } from './paths.ts'
 
 const files = (): ContentFiles => ({
@@ -90,4 +90,42 @@ test('applyFit replaces the same form and keeps others', () => {
     { monsterId: 1, form: 2, x: 0.5, y: 0.5, scale: 1, rotation: 0 },
   ])
   assert.match(applyFit(c, [{ cosmeticId: 99, position: { monsterId: 1, form: 1, x: 0, y: 0, scale: 1, rotation: 0 } }])[0]!, /no row/)
+})
+
+test('fit pieces are measured on the trimmed art, not the padded window', () => {
+  const art = new Map([
+    ['monster/1/form2', { x: 50, y: 50, w: 500, h: 400 }],
+    ['cosmetic/face/3', { x: 200, y: 0, w: 400, h: 400 }],
+  ])
+  const piece = { image: 'h', k: 1, rx: 0, ry: 0 }
+  const { frame, warnings } = measureFit(
+    {
+      monsterId: 1,
+      form: 2,
+      monster: { ...piece, path: 'monster/1/form2', cx: 300, cy: 250, width: 600, height: 500, rotation: 0 },
+      cosmetics: [
+        { ...piece, path: 'cosmetic/face/3', cosmeticId: 3, k: 0.5, cx: 300, cy: 100, width: 300, height: 200, rotation: 90 },
+      ],
+    },
+    (p) => art.get(p) ?? null,
+  )
+  assert.deepEqual(warnings, [])
+  assert.deepEqual(frame.monster, { x: 50, y: 50, width: 500, height: 400 })
+  // art centre sits 50 px right of the window centre; turned 90° clockwise that is 50 px down
+  assert.deepEqual(frame.cosmetics, [{ cosmeticId: 3, cx: 300, cy: 150, width: 200, rotation: 90 }])
+})
+
+test('a fit piece with no known art falls back to its window and says so', () => {
+  const piece = { image: 'h', k: 1, rx: 0, ry: 0, rotation: 0 }
+  const { frame, warnings } = measureFit(
+    {
+      monsterId: 1,
+      form: 2,
+      monster: { ...piece, path: 'monster/1/form2', cx: 300, cy: 250, width: 600, height: 500 },
+      cosmetics: [],
+    },
+    () => null,
+  )
+  assert.deepEqual(frame.monster, { x: 0, y: 0, width: 600, height: 500 })
+  assert.equal(warnings.length, 1)
 })

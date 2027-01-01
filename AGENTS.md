@@ -51,6 +51,7 @@ Tailwind เป็น v4: token สีและฟอนต์อยู่ใน
 ```
 apps/
   web/                      # Vue แอปเดียว ทุกหน้าจอ
+    public/assets/          # Kaiwhan  รูปเกมที่ฐานข้อมูลชี้ถึง (/assets/monster/1/form2.png) ดึงจาก Figma
     src/
       screens/
         ipad/               # ฝน    route /ipad
@@ -59,7 +60,6 @@ apps/
         admin/              # บอย   route /admin
         card/               # บอย   route /card/:token (ดาวน์โหลดการ์ดมอนสเตอร์)
       assets/ui/ assets/emoji/  # Kaiwhan  รูปตกแต่งหน้าจอ ดึงจาก Figma (import ในหน้าจอได้)
-    public/assets/          # Kaiwhan  รูปเกมที่ฐานข้อมูลชี้ถึง (/assets/monster/1/form2.png) ดึงจาก Figma
       components/ui/        # บอย   Design System กลาง (ปุ่ม, การ์ด, แถบสถานะ, modal)
       composables/
         useGameRoom.ts      # Kaiwhan  ทางเดียวที่หน้าจอคุยกับ game server
