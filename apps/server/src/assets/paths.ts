@@ -25,7 +25,7 @@ export function parseAssetPath(path: string): AssetTarget | null {
   if ((m = path.match(new RegExp(`^cosmetic/(${categories})/${ID}$`))))
     return { kind: 'cosmetic', category: m[1] as CosmeticCategory, id: Number(m[2]) }
   if ((m = path.match(new RegExp(`^(caller|ui|emoji)/${NAME}$`))))
-    return { kind: m[1] as 'caller' | 'ui' | 'emoji', name: m[2] }
+    return { kind: m[1] as 'caller' | 'ui' | 'emoji', name: m[2]! }
   return null
 }
 

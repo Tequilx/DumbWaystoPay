@@ -25,38 +25,38 @@ const t = (p: string) => parseAssetPath(p)!
 test('sets only the url field of an existing row', () => {
   const c = files()
   assert.deepEqual(applyUrl(c, t('monster/1/form2'), '/assets/monster/1/form2.png'), [])
-  assert.deepEqual(c.monsters[0], { id: 1, species: 'ไรกี้', form1Url: null, form2Url: '/assets/monster/1/form2.png', eggUrl: null })
+  assert.deepEqual(c.monsters[0]!, { id: 1, species: 'ไรกี้', form1Url: null, form2Url: '/assets/monster/1/form2.png', eggUrl: null })
   applyUrl(c, t('monster/1/egg'), '/e.png')
-  assert.equal(c.monsters[0].eggUrl, '/e.png')
+  assert.equal(c.monsters[0]!.eggUrl, '/e.png')
   applyUrl(c, t('item/1'), '/i.png')
-  assert.equal(c.desireItems[0].imageUrl, '/i.png')
+  assert.equal(c.desireItems[0]!.imageUrl, '/i.png')
 })
 
 test('adds a new cosmetic row with a placeholder name', () => {
   const c = files()
   const report = applyUrl(c, t('cosmetic/pet/20'), '/assets/cosmetic/pet/20.png')
-  assert.deepEqual(c.cosmetics[1], {
+  assert.deepEqual(c.cosmetics[1]!, {
     id: 20,
     name: '(ตั้งชื่อ) cosmetic/pet/20',
     category: 'pet',
     imageUrl: '/assets/cosmetic/pet/20.png',
     positions: [],
   })
-  assert.match(report[0], /new row/)
+  assert.match(report[0]!, /new row/)
 })
 
 test('keeps the JSON category when the path disagrees', () => {
   const c = files()
   const report = applyUrl(c, t('cosmetic/head/3'), '/x.png')
-  assert.equal(c.cosmetics[0].category, 'face')
-  assert.equal(c.cosmetics[0].imageUrl, '/x.png')
-  assert.match(report[0], /category differs/)
+  assert.equal(c.cosmetics[0]!.category, 'face')
+  assert.equal(c.cosmetics[0]!.imageUrl, '/x.png')
+  assert.match(report[0]!, /category differs/)
 })
 
 test('reports unknown items and monsters without adding rows', () => {
   const c = files()
-  assert.match(applyUrl(c, t('item/9'), '/x.png')[0], /no row/)
-  assert.match(applyUrl(c, t('monster/7/form1'), '/x.png')[0], /no row/)
+  assert.match(applyUrl(c, t('item/9'), '/x.png')[0]!, /no row/)
+  assert.match(applyUrl(c, t('monster/7/form1'), '/x.png')[0]!, /no row/)
   assert.equal(c.desireItems.length, 1)
   assert.equal(c.monsters.length, 1)
 })
@@ -64,7 +64,7 @@ test('reports unknown items and monsters without adding rows', () => {
 test('new reward gets rate 1', () => {
   const c = files()
   applyUrl(c, t('reward/4'), '/r.png')
-  assert.deepEqual(c.rewardItems[1], { id: 4, name: '(ตั้งชื่อ) reward/4', imageUrl: '/r.png', rate: 1 })
+  assert.deepEqual(c.rewardItems[1]!, { id: 4, name: '(ตั้งชื่อ) reward/4', imageUrl: '/r.png', rate: 1 })
 })
 
 test('measures a cosmetic placed on a monster', () => {
@@ -85,9 +85,9 @@ test('measures a cosmetic placed on a monster', () => {
 test('applyFit replaces the same form and keeps others', () => {
   const c = files()
   applyFit(c, [{ cosmeticId: 3, position: { monsterId: 1, form: 2, x: 0.5, y: 0.5, scale: 1, rotation: 0 } }])
-  assert.deepEqual(c.cosmetics[0].positions, [
+  assert.deepEqual(c.cosmetics[0]!.positions, [
     { monsterId: 1, form: 1, x: 0.1, y: 0.1, scale: 1, rotation: 0 },
     { monsterId: 1, form: 2, x: 0.5, y: 0.5, scale: 1, rotation: 0 },
   ])
-  assert.match(applyFit(c, [{ cosmeticId: 99, position: { monsterId: 1, form: 1, x: 0, y: 0, scale: 1, rotation: 0 } }])[0], /no row/)
+  assert.match(applyFit(c, [{ cosmeticId: 99, position: { monsterId: 1, form: 1, x: 0, y: 0, scale: 1, rotation: 0 } }])[0]!, /no row/)
 })
