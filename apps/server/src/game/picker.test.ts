@@ -79,3 +79,16 @@ test('events already used in the game are never picked again', () => {
   const r = pickVotedRound('message', [], events, used, Math.random)
   assert.ok(r.every((x) => !used.has(x.event.id)))
 })
+
+test('weightedPick follows the rate', async () => {
+  const { weightedPick } = await import('../rooms/StageRoom.ts')
+  const items = [
+    { id: 1, rate: 1 },
+    { id: 2, rate: 3 },
+    { id: 3, rate: 0 },
+  ]
+  assert.equal(weightedPick(items, () => 0).id, 1)
+  assert.equal(weightedPick(items, () => 0.24).id, 1)
+  assert.equal(weightedPick(items, () => 0.26).id, 2)
+  assert.equal(weightedPick(items, () => 0.999).id, 2)
+})
