@@ -2,8 +2,10 @@
 // Rate limited to 60 requests per minute per IP. Documented at /docs/api.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import { and, asc, count, desc, eq, ilike, inArray, isNull, sql } from 'drizzle-orm'
+import { COSMETIC_CATEGORIES } from '@dwtp/shared'
 import { db } from '../db/client.ts'
 import { cosmeticPositions, cosmetics, desireItems, events, games, monsters } from '../db/schema.ts'
+import { loadGameArt } from '../game/art.ts'
 import { rateLimit } from './rateLimit.ts'
 
 export const publicRoutes = new OpenAPIHono()
@@ -194,6 +196,66 @@ publicRoutes.openapi(
     ])
     return c.json({ data, total: totals[0]?.value ?? 0, page, perPage: PER_PAGE }, 200)
   },
+)
+
+// --- images for the iPad and TV --------------------------------------------------
+// No events here, so nothing says which question drops which cosmetic.
+
+const GameArt = z
+  .object({
+    items: z.array(
+      z.object({
+        id: z.number().int(),
+        name: z.string(),
+        imageUrl: z.string().nullable(),
+        monsterId: z.number().int(),
+      }),
+    ),
+    monsters: z.array(
+      z.object({
+        id: z.number().int(),
+        species: z.string(),
+        history: z.string(),
+        baseNeed: z.number().int(),
+        formUrls: z.array(z.string().nullable()).openapi({ description: 'Form 1 to 4' }),
+        eggUrl: z.string().nullable(),
+      }),
+    ),
+    cosmetics: z.array(
+      z.object({
+        id: z.number().int(),
+        name: z.string(),
+        category: z.enum(COSMETIC_CATEGORIES),
+        imageUrl: z.string().nullable(),
+        positions: z.array(
+          z.object({
+            monsterId: z.number().int(),
+            form: z.number().int(),
+            x: z.number(),
+            y: z.number(),
+            scale: z.number(),
+            rotation: z.number(),
+          }),
+        ),
+      }),
+    ),
+  })
+  .openapi('GameArt')
+
+publicRoutes.use('/game-art', rateLimit(60))
+publicRoutes.openapi(
+  createRoute({
+    method: 'get',
+    path: '/game-art',
+    tags: ['Public'],
+    summary: 'Names, images and positions of items, monsters and cosmetics',
+    description: 'Public, no answers. Limited to 60 requests per minute per IP.',
+    responses: {
+      200: { description: 'Art', content: { 'application/json': { schema: GameArt } } },
+      429: errorResponse('Too many requests'),
+    },
+  }),
+  async (c) => c.json(await loadGameArt(), 200),
 )
 
 // ---------------------------------------------------------------------------
