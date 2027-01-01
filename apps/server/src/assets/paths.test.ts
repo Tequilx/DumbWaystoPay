@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 import { outputFor, parseAssetPath } from './paths.ts'
 
 test('parses valid asset paths', () => {
-  assert.deepEqual(parseAssetPath('monster/1/form2'), { kind: 'monsterForm', monsterId: 1, form: 2 })
+  assert.deepEqual(parseAssetPath('monster/1/form2'), {
+    kind: 'monsterForm',
+    monsterId: 1,
+    form: 2,
+  })
   assert.deepEqual(parseAssetPath('monster/3/egg'), { kind: 'egg', monsterId: 3 })
   assert.deepEqual(parseAssetPath('item/4'), { kind: 'item', id: 4 })
   assert.deepEqual(parseAssetPath('reward/2'), { kind: 'reward', id: 2 })
@@ -14,7 +18,16 @@ test('parses valid asset paths', () => {
 })
 
 test('rejects bad paths', () => {
-  for (const p of ['cosmetic/hat/3', 'monster/1/form5', 'item/x', 'Monster/1/form1', 'item/0', 'ui/Logo Big', 'fit/1/form2', ''])
+  for (const p of [
+    'cosmetic/hat/3',
+    'monster/1/form5',
+    'item/x',
+    'Monster/1/form1',
+    'item/0',
+    'ui/Logo Big',
+    'fit/1/form2',
+    '',
+  ])
     assert.equal(parseAssetPath(p), null, p)
 })
 
@@ -37,6 +50,9 @@ test('maps targets to files and urls', () => {
     minDisplay: 0,
     maxEdge: 2400,
   })
-  assert.equal(outputFor(parseAssetPath('emoji/heart')!).file, 'apps/web/src/assets/emoji/heart.png')
+  assert.equal(
+    outputFor(parseAssetPath('emoji/heart')!).file,
+    'apps/web/src/assets/emoji/heart.png',
+  )
   assert.equal(outputFor(parseAssetPath('caller/blue-hair')!).url, '/assets/caller/blue-hair.png')
 })

@@ -16,16 +16,20 @@ const hashes = new Set()
 // per source pixel, crop = the part of the source image the frame shows. Null with a reason otherwise.
 const imageOf = async (frame) => {
   // A frame whose own fill is the image, or a frame holding one image rectangle (a crop window).
-  const own = Array.isArray(frame.fills) && frame.fills.find((f) => f.type === 'IMAGE' && f.visible !== false)
+  const own =
+    Array.isArray(frame.fills) && frame.fills.find((f) => f.type === 'IMAGE' && f.visible !== false)
   const kids = 'children' in frame ? frame.children.filter((c) => c.visible) : []
   const rect = own ? frame : kids.length === 1 ? kids[0] : null
-  const fill = own || (rect && Array.isArray(rect.fills) && rect.fills.find((f) => f.type === 'IMAGE'))
+  const fill =
+    own || (rect && Array.isArray(rect.fills) && rect.fills.find((f) => f.type === 'IMAGE'))
   if (!fill || fill.scaleMode !== 'FILL' || (!own && rect.rotation !== 0))
     return { why: 'needs an image fill, or exactly one unrotated image rectangle set to Fill' }
   const { width: W, height: H } = await figma.getImageByHash(fill.imageHash).getSizeAsync()
   const k = rect.width / W
   if (Math.abs(rect.height / H - k) > k * 0.01)
-    return { why: 'image is stretched (its box is not the picture\'s proportions); resize it with the Scale tool (K)' }
+    return {
+      why: "image is stretched (its box is not the picture's proportions); resize it with the Scale tool (K)",
+    }
   const rx = own ? 0 : rect.x
   const ry = own ? 0 : rect.y
   return {
@@ -33,7 +37,12 @@ const imageOf = async (frame) => {
     rx: round(rx),
     ry: round(ry),
     k,
-    crop: { x: round(-rx / k), y: round(-ry / k), w: round(frame.width / k), h: round(frame.height / k) },
+    crop: {
+      x: round(-rx / k),
+      y: round(-ry / k),
+      w: round(frame.width / k),
+      h: round(frame.height / k),
+    },
   }
 }
 
@@ -44,7 +53,9 @@ for (const f of frames) {
     const m = f.name.match(/^fit\/([1-9][0-9]*)\/form([1-4])$/)
     const mon = f.children.find((c) => c.name.startsWith('monster/'))
     if (!m || !mon) {
-      problems.push(`${f.name}: fitting room needs a name fit/<monsterId>/form<n> and one monster/... frame`)
+      problems.push(
+        `${f.name}: fitting room needs a name fit/<monsterId>/form<n> and one monster/... frame`,
+      )
       continue
     }
     const origin = f.absoluteBoundingBox
@@ -85,6 +96,12 @@ for (const f of frames) {
   }
   hashes.add(img.hash)
   const c = img.crop
-  assets.push({ path: f.name, nodeId: f.id, hash: `${img.hash}:${c.x},${c.y},${c.w},${c.h}`, file: `${img.hash}.png`, crop: c })
+  assets.push({
+    path: f.name,
+    nodeId: f.id,
+    hash: `${img.hash}:${c.x},${c.y},${c.w},${c.h}`,
+    file: `${img.hash}.png`,
+    crop: c,
+  })
 }
 return { assets, fits, hashes: [...hashes], problems }
