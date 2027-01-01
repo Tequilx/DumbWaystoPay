@@ -1,0 +1,40 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import sharp from 'sharp'
+import { processImage } from './image.ts'
+
+const canvas = (w: number, h: number, alpha: number) =>
+  sharp({ create: { width: w, height: h, channels: 4, background: { r: 20, g: 200, b: 90, alpha } } })
+
+test('crops a Procreate-sized canvas to the drawn object', async () => {
+  const rect = await canvas(600, 300, 1).png().toBuffer()
+  const input = await canvas(2388, 1668, 0)
+    .composite([{ input: rect, left: 100, top: 200 }])
+    .png()
+    .toBuffer()
+  const out = await processImage(input)
+  assert.ok(out)
+  assert.equal(out.width, 600)
+  assert.equal(out.height, 300)
+  assert.equal(out.sourceLongEdge, 600)
+  const meta = await sharp(out.png).metadata()
+  assert.equal(meta.format, 'png')
+  assert.equal(meta.width, 600)
+})
+
+test('scales the long edge down to 1024', async () => {
+  const out = await processImage(await canvas(3000, 1000, 1).png().toBuffer())
+  assert.ok(out)
+  assert.equal(out.width, 1024)
+  assert.equal(out.height, 341)
+  assert.equal(out.sourceLongEdge, 3000)
+})
+
+test('never scales up', async () => {
+  const out = await processImage(await canvas(100, 80, 1).png().toBuffer())
+  assert.deepEqual([out?.width, out?.height], [100, 80])
+})
+
+test('returns null for a fully transparent image', async () => {
+  assert.equal(await processImage(await canvas(50, 50, 0).png().toBuffer()), null)
+})
