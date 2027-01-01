@@ -7,6 +7,7 @@
 - iPad ของงาน แนวตั้ง ออกแบบที่ 834×1194 (iPad Pro 11") ไม่ต้องรองรับแนวนอน
 - เปิดผ่าน Safari แบบ Guided Access ต้องมี Kiosk Token (ทีมงานตั้งครั้งเดียว เก็บใน `localStorage`)
 - Figma: หน้า `[FINAL-LAST-FINAL]` section `Ipad` (1341:14921)
+- รูปที่มีแล้วและวิธีใช้: `docs/assets.md` หัวข้อ "มีรูปอะไรแล้ว"
 
 ## ลำดับหน้าและ phase
 
