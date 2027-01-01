@@ -28,7 +28,7 @@ test('maps targets to files and urls', () => {
   assert.deepEqual(outputFor(parseAssetPath('cosmetic/pet/20')!), {
     file: 'apps/web/public/assets/cosmetic/pet/20.png',
     url: '/assets/cosmetic/pet/20.png',
-    minDisplay: 770,
+    minDisplay: 300,
     maxEdge: 1024,
   })
   assert.deepEqual(outputFor(parseAssetPath('ui/logo')!), {

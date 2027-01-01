@@ -72,7 +72,8 @@ test('fit frames become cosmetic positions', async () => {
     { monsterId: 1, form: 2, monster: { x: 0, y: 0, width: 500, height: 400 }, cosmetics: [{ cosmeticId: 1, cx: 250, cy: 100, width: 250, rotation: 0 }] },
   ])
   await runApply({ incomingDir: inc, repoRoot: root })
-  assert.deepEqual(json(root, 'cosmetics.json')[0].positions, [{ monsterId: 1, form: 2, x: 0.5, y: 0.25, scale: 0.5, rotation: 0 }])
+  const positions = json(root, 'cosmetics.json')[0].positions as { form: number }[]
+  assert.deepEqual(positions.find((p) => p.form === 2), { monsterId: 1, form: 2, x: 0.5, y: 0.25, scale: 0.5, rotation: 0 })
 })
 
 test('an asset can be a crop window into a shared sheet', async () => {

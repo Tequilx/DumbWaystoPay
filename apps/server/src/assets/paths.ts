@@ -34,7 +34,7 @@ const MIN_DISPLAY = {
   monsterForm: 526,
   egg: 400,
   item: 320,
-  cosmetic: 770,
+  cosmetic: 300,
   reward: 300,
   caller: 200,
   ui: 0,

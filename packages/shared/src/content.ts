@@ -42,8 +42,10 @@ export const DesireItemContent = z.object({
 export const CosmeticPositionContent = z.object({
   monsterId: id,
   form: z.number().int().min(1).max(4),
-  x: z.number().min(0).max(1),
-  y: z.number().min(0).max(1),
+  // Centre of the cosmetic as a fraction of the monster frame (0–1 inside it; a pet may float
+  // beside it). scale = cosmetic width / monster width. See docs/assets.md.
+  x: z.number().min(-1).max(2),
+  y: z.number().min(-1).max(2),
   scale: z.number().positive().default(1),
   rotation: z.number().default(0),
 })
