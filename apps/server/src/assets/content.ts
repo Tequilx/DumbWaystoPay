@@ -25,7 +25,10 @@ export function applyUrl(c: ContentFiles, t: AssetTarget, url: string): string[]
     }
     case 'item': {
       const d = c.desireItems.find((r) => r.id === t.id)
-      if (!d) return [`${path}: no row for item ${t.id} in desire-items.json (needs a monster, add it by hand)`]
+      if (!d)
+        return [
+          `${path}: no row for item ${t.id} in desire-items.json (needs a monster, add it by hand)`,
+        ]
       d.imageUrl = url
       return []
     }
@@ -41,7 +44,13 @@ export function applyUrl(c: ContentFiles, t: AssetTarget, url: string): string[]
     case 'cosmetic': {
       const x = c.cosmetics.find((r) => r.id === t.id)
       if (!x) {
-        c.cosmetics.push({ id: t.id, name: placeholder(t), category: t.category, imageUrl: url, positions: [] })
+        c.cosmetics.push({
+          id: t.id,
+          name: placeholder(t),
+          category: t.category,
+          imageUrl: url,
+          positions: [],
+        })
         return [`${path}: new row in cosmetics.json`]
       }
       x.imageUrl = url
@@ -54,7 +63,13 @@ export function applyUrl(c: ContentFiles, t: AssetTarget, url: string): string[]
   }
 }
 
-export type FitCosmetic = { cosmeticId: number; cx: number; cy: number; width: number; rotation: number }
+export type FitCosmetic = {
+  cosmeticId: number
+  cx: number
+  cy: number
+  width: number
+  rotation: number
+}
 export type FitFrame = {
   monsterId: number
   form: 1 | 2 | 3 | 4
@@ -99,7 +114,9 @@ export function measureFit(
   const art = (p: FitPiece) => {
     const a = artOf(p.path, p.image)
     if (!a) {
-      warnings.push(`fit/${f.monsterId}/form${f.form}: ${p.path} has no pulled image to measure, used its frame`)
+      warnings.push(
+        `fit/${f.monsterId}/form${f.form}: ${p.path} has no pulled image to measure, used its frame`,
+      )
       return { cx: p.cx, cy: p.cy, width: p.width, height: p.height }
     }
     const w = a.w * p.k
@@ -107,7 +124,12 @@ export function measureFit(
     const ox = p.rx + a.x * p.k + w / 2 - p.width / 2
     const oy = p.ry + a.y * p.k + h / 2 - p.height / 2
     const t = (p.rotation * Math.PI) / 180
-    return { cx: p.cx + ox * Math.cos(t) - oy * Math.sin(t), cy: p.cy + ox * Math.sin(t) + oy * Math.cos(t), width: w, height: h }
+    return {
+      cx: p.cx + ox * Math.cos(t) - oy * Math.sin(t),
+      cy: p.cy + ox * Math.sin(t) + oy * Math.cos(t),
+      width: w,
+      height: h,
+    }
   }
   const m = art(f.monster)
   const r2 = (n: number) => round(n, 2)
@@ -115,23 +137,44 @@ export function measureFit(
     frame: {
       monsterId: f.monsterId,
       form: f.form,
-      monster: { x: r2(m.cx - m.width / 2), y: r2(m.cy - m.height / 2), width: r2(m.width), height: r2(m.height) },
+      monster: {
+        x: r2(m.cx - m.width / 2),
+        y: r2(m.cy - m.height / 2),
+        width: r2(m.width),
+        height: r2(m.height),
+      },
       cosmetics: f.cosmetics.map((c) => {
         const b = art(c)
-        return { cosmeticId: c.cosmeticId, cx: r2(b.cx), cy: r2(b.cy), width: r2(b.width), rotation: c.rotation }
+        return {
+          cosmeticId: c.cosmeticId,
+          cx: r2(b.cx),
+          cy: r2(b.cy),
+          width: r2(b.width),
+          rotation: c.rotation,
+        }
       }),
     },
     warnings,
   }
 }
 
-export type Position = { monsterId: number; form: number; x: number; y: number; scale: number; rotation: number }
+export type Position = {
+  monsterId: number
+  form: number
+  x: number
+  y: number
+  scale: number
+  rotation: number
+}
 export type FitResult = { cosmeticId: number; position: Position }
 
 const round = (n: number, d: number) => Math.round(n * 10 ** d) / 10 ** d
 
 /** x, y: cosmetic centre as a fraction of the monster frame; scale: width vs the cosmetic's own width. */
-export function fitPositions(f: FitFrame, defaultWidth: (cosmeticId: number) => number): FitResult[] {
+export function fitPositions(
+  f: FitFrame,
+  defaultWidth: (cosmeticId: number) => number,
+): FitResult[] {
   return f.cosmetics.map((k) => ({
     cosmeticId: k.cosmeticId,
     position: {
@@ -150,7 +193,9 @@ export function applyFit(c: ContentFiles, results: FitResult[]): string[] {
   for (const { cosmeticId, position } of results) {
     const x = c.cosmetics.find((r) => r.id === cosmeticId)
     if (!x) {
-      report.push(`fit/${position.monsterId}/form${position.form}: no row for cosmetic ${cosmeticId}`)
+      report.push(
+        `fit/${position.monsterId}/form${position.form}: no row for cosmetic ${cosmeticId}`,
+      )
       continue
     }
     const list = (x.positions as Position[] | undefined) ?? []

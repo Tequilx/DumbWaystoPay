@@ -1,9 +1,9 @@
 // Public REST API (no login). Only data that does not give away game answers.
 // Rate limited to 60 requests per minute per IP. Documented at /docs/api.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
-import { and, asc, count, desc, eq, ilike, isNull, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, inArray, isNull, sql } from 'drizzle-orm'
 import { db } from '../db/client.ts'
-import { desireItems, events, monsters } from '../db/schema.ts'
+import { cosmeticPositions, cosmetics, desireItems, events, games, monsters } from '../db/schema.ts'
 import { rateLimit } from './rateLimit.ts'
 
 export const publicRoutes = new OpenAPIHono()
@@ -193,5 +193,111 @@ publicRoutes.openapi(
       db.select({ value: count() }).from(events).where(where),
     ])
     return c.json({ data, total: totals[0]?.value ?? 0, page, perPage: PER_PAGE }, 200)
+  },
+)
+
+// ---------------------------------------------------------------------------
+
+const Card = z
+  .object({
+    monsterName: z.string(),
+    monsterId: z.number(),
+    species: z.string(),
+    cardBackText: z.string(),
+    form: z.number().int().min(1).max(4),
+    imageUrl: z.string().nullable().openapi({ description: 'Monster image for the final form' }),
+    need: z.number(),
+    money: z.number(),
+    result: z.enum(['win', 'lose', 'special']),
+    endedAt: z.string().nullable(),
+    cosmetics: z
+      .array(
+        z.object({
+          id: z.number(),
+          name: z.string(),
+          category: z.string(),
+          imageUrl: z.string().nullable(),
+          position: z
+            .object({ x: z.number(), y: z.number(), scale: z.number(), rotation: z.number() })
+            .nullable()
+            .openapi({ description: 'null = use the category default from packages/shared' }),
+        }),
+      )
+      .openapi({ description: 'Cosmetics worn at the end, in the order they were won' }),
+  })
+  .openapi('MonsterCard')
+
+publicRoutes.use('/card/*', rateLimit(60))
+publicRoutes.openapi(
+  createRoute({
+    method: 'get',
+    path: '/card/{token}',
+    tags: ['Public'],
+    summary: 'Monster card of a finished game (the QR on the card screen)',
+    request: { params: z.object({ token: z.string().min(8).max(64) }) },
+    responses: {
+      200: { description: 'Card', content: { 'application/json': { schema: Card } } },
+      404: errorResponse('No finished game has this token'),
+      503: errorResponse('Database is off'),
+    },
+  }),
+  async (c) => {
+    if (!db) return c.json({ error: 'database is off' }, 503)
+    const { token } = c.req.valid('param')
+    const [row] = await db
+      .select({ game: games, monster: monsters })
+      .from(games)
+      .innerJoin(monsters, eq(games.monsterId, monsters.id))
+      .where(eq(games.cardToken, token))
+    const result = row?.game.result
+    if (!row || !result) return c.json({ error: 'card not found' }, 404)
+    const { game, monster } = row
+    const ids = game.cosmeticIds
+    const worn = ids.length
+      ? await db
+          .select({ c: cosmetics, p: cosmeticPositions })
+          .from(cosmetics)
+          .leftJoin(
+            cosmeticPositions,
+            and(
+              eq(cosmeticPositions.cosmeticId, cosmetics.id),
+              eq(cosmeticPositions.monsterId, monster.id),
+              eq(cosmeticPositions.form, game.form),
+            ),
+          )
+          .where(inArray(cosmetics.id, ids))
+      : []
+    const formUrl = [monster.form1Url, monster.form2Url, monster.form3Url, monster.form4Url][
+      game.form - 1
+    ]
+    return c.json(
+      {
+        monsterName: game.monsterName ?? '',
+        monsterId: monster.id,
+        species: monster.species,
+        cardBackText: monster.cardBackText,
+        form: game.form,
+        imageUrl: formUrl ?? null,
+        need: game.need,
+        money: game.money,
+        result,
+        endedAt: game.endedAt?.toISOString() ?? null,
+        cosmetics: ids.flatMap((id) => {
+          const w = worn.find((x) => x.c.id === id)
+          if (!w) return []
+          const p = w.p
+          return [
+            {
+              id,
+              name: w.c.name,
+              category: w.c.category,
+              imageUrl: w.c.imageUrl,
+              position: p ? { x: p.x, y: p.y, scale: p.scale, rotation: p.rotation } : null,
+            },
+          ]
+        }),
+      },
+      200,
+    )
   },
 )

@@ -20,10 +20,7 @@ on('error', (e) => console.warn('[server error]', e))
       <button class="rounded border-2 border-ink p-2" @click="send('startGame', {})">
         startGame
       </button>
-      <button
-        class="rounded border-2 border-ink p-2"
-        @click="send('chooseItem', { itemId: 'rike' })"
-      >
+      <button class="rounded border-2 border-ink p-2" @click="send('chooseItem', { itemId: '1' })">
         chooseItem
       </button>
       <button class="rounded border-2 border-ink p-2" @click="send('hatched', {})">hatched</button>
@@ -31,6 +28,20 @@ on('error', (e) => console.warn('[server error]', e))
         setName
       </button>
       <button class="rounded border-2 border-ink p-2" @click="send('next', {})">next</button>
+      <button
+        v-if="state.currentEvent"
+        class="rounded border-2 border-ink p-2"
+        @click="send('decide', { eventId: state.currentEvent.eventId, decision: 'accept' })"
+      >
+        decide accept
+      </button>
+      <button
+        v-if="state.currentEvent"
+        class="rounded border-2 border-ink p-2"
+        @click="send('decide', { eventId: state.currentEvent.eventId, decision: 'reject' })"
+      >
+        decide reject
+      </button>
       <button class="rounded border-2 border-ink p-2" @click="send('endGame', {})">endGame</button>
     </section>
     <pre class="overflow-auto rounded bg-white p-4 text-xs">{{
