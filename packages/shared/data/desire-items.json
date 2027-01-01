@@ -2,28 +2,28 @@
   {
     "id": 1,
     "name": "รองเท้า Rike",
-    "imageUrl": null,
+    "imageUrl": "/assets/item/1.png",
     "monsterId": 1,
     "sortOrder": 1
   },
   {
     "id": 2,
     "name": "กระเป๋า Hermes",
-    "imageUrl": null,
+    "imageUrl": "/assets/item/2.png",
     "monsterId": 2,
     "sortOrder": 2
   },
   {
     "id": 3,
     "name": "มือถือ iZone",
-    "imageUrl": null,
+    "imageUrl": "/assets/item/3.png",
     "monsterId": 3,
     "sortOrder": 3
   },
   {
     "id": 4,
     "name": "นาฬิกา LOREX",
-    "imageUrl": null,
+    "imageUrl": "/assets/item/4.png",
     "monsterId": 4,
     "sortOrder": 4
   }

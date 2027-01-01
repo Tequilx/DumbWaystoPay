@@ -3,84 +3,549 @@
     "id": 1,
     "name": "มงกุฎทองปลอม",
     "category": "head",
-    "imageUrl": null,
-    "positions": []
+    "imageUrl": "/assets/cosmetic/head/1.png",
+    "positions": [
+      {
+        "monsterId": 1,
+        "form": 4,
+        "x": 0.4975,
+        "y": 0.0488,
+        "scale": 0.455,
+        "rotation": 0
+      }
+    ]
   },
   {
     "id": 2,
     "name": "หมวกเศรษฐี",
     "category": "head",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/head/2.png",
     "positions": []
   },
   {
     "id": 3,
     "name": "แว่นกันแดดแบรนด์เนม",
     "category": "face",
-    "imageUrl": null,
-    "positions": []
+    "imageUrl": "/assets/cosmetic/face/3.png",
+    "positions": [
+      {
+        "monsterId": 1,
+        "form": 4,
+        "x": 0.4956,
+        "y": 0.5253,
+        "scale": 0.767,
+        "rotation": 0
+      }
+    ]
   },
   {
     "id": 4,
-    "name": "หน้ากากปาร์ตี้",
+    "name": "หน้ากากดำน้ำ",
     "category": "face",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/face/4.png",
     "positions": []
   },
   {
     "id": 5,
     "name": "ผ้าคลุมกำมะหยี่",
     "category": "back",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/back/5.png",
     "positions": []
   },
   {
     "id": 6,
     "name": "ปีกทองคำ",
     "category": "back",
-    "imageUrl": null,
-    "positions": []
+    "imageUrl": "/assets/cosmetic/back/6.png",
+    "positions": [
+      {
+        "monsterId": 1,
+        "form": 4,
+        "x": 0.5083,
+        "y": 0.615,
+        "scale": 1.507,
+        "rotation": 0
+      }
+    ]
   },
   {
     "id": 7,
     "name": "สร้อยเพชร",
     "category": "accessory",
-    "imageUrl": null,
-    "positions": []
+    "imageUrl": "/assets/cosmetic/accessory/7.png",
+    "positions": [
+      {
+        "monsterId": 1,
+        "form": 4,
+        "x": 0.4888,
+        "y": 0.8847,
+        "scale": 0.415,
+        "rotation": 0
+      }
+    ]
   },
   {
     "id": 8,
-    "name": "นาฬิกาเรือนทอง",
+    "name": "จี้ทองลายดอก",
     "category": "accessory",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/accessory/8.png",
     "positions": []
   },
   {
     "id": 9,
     "name": "คทาเงินล้าน",
     "category": "weapon",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/weapon/9.png",
     "positions": []
   },
   {
     "id": 10,
     "name": "แมวเหมียวขนฟู",
     "category": "pet",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/pet/10.png",
     "positions": []
   },
   {
     "id": 11,
-    "name": "กองเหรียญทอง",
+    "name": "โซฟาหรู",
     "category": "prop",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/prop/11.png",
     "positions": []
   },
   {
     "id": 12,
     "name": "พรมแดงหน้างาน",
     "category": "rug",
-    "imageUrl": null,
+    "imageUrl": "/assets/cosmetic/rug/12.png",
+    "positions": []
+  },
+  {
+    "id": 13,
+    "name": "ที่คาดผมหูกระต่าย",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/13.png",
+    "positions": []
+  },
+  {
+    "id": 14,
+    "name": "หมวกไหมพรมกบ",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/14.png",
+    "positions": []
+  },
+  {
+    "id": 15,
+    "name": "หมวกวิปครีมชมพู",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/15.png",
+    "positions": []
+  },
+  {
+    "id": 16,
+    "name": "ที่คาดผมเขาปีศาจ",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/16.png",
+    "positions": []
+  },
+  {
+    "id": 17,
+    "name": "หมวกเชฟ",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/17.png",
+    "positions": []
+  },
+  {
+    "id": 18,
+    "name": "หมวกพ่อมดเขียว",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/18.png",
+    "positions": []
+  },
+  {
+    "id": 19,
+    "name": "โบว์ฟ้ายักษ์",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/19.png",
+    "positions": []
+  },
+  {
+    "id": 20,
+    "name": "หมวกปีกกบ",
+    "category": "head",
+    "imageUrl": "/assets/cosmetic/head/20.png",
+    "positions": []
+  },
+  {
+    "id": 21,
+    "name": "พลาสเตอร์แปะหน้า",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/21.png",
+    "positions": []
+  },
+  {
+    "id": 22,
+    "name": "ขนตางอน",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/22.png",
+    "positions": []
+  },
+  {
+    "id": 23,
+    "name": "หนวดเขียว",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/23.png",
+    "positions": []
+  },
+  {
+    "id": 24,
+    "name": "เคราฟ้า",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/24.png",
+    "positions": []
+  },
+  {
+    "id": 25,
+    "name": "แว่นเขียว",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/25.png",
+    "positions": []
+  },
+  {
+    "id": 26,
+    "name": "แว่นข้างเดียว",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/26.png",
+    "positions": []
+  },
+  {
+    "id": 27,
+    "name": "แก้มชมพู",
+    "category": "face",
+    "imageUrl": "/assets/cosmetic/face/27.png",
+    "positions": []
+  },
+  {
+    "id": 28,
+    "name": "วงแหวนนางฟ้า",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/28.png",
+    "positions": []
+  },
+  {
+    "id": 29,
+    "name": "ร่มชูชีพ",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/29.png",
+    "positions": []
+  },
+  {
+    "id": 30,
+    "name": "ปีกผีเสื้อ",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/30.png",
+    "positions": []
+  },
+  {
+    "id": 31,
+    "name": "แขนเสริมพลัง",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/31.png",
+    "positions": []
+  },
+  {
+    "id": 32,
+    "name": "สายรุ้ง",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/32.png",
+    "positions": []
+  },
+  {
+    "id": 33,
+    "name": "วงแหวนพระอาทิตย์",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/33.png",
+    "positions": []
+  },
+  {
+    "id": 34,
+    "name": "เปลวไฟ",
+    "category": "back",
+    "imageUrl": "/assets/cosmetic/back/34.png",
+    "positions": []
+  },
+  {
+    "id": 35,
+    "name": "โบว์ไทฟ้า",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/35.png",
+    "positions": []
+  },
+  {
+    "id": 36,
+    "name": "เนกไทเหลือง",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/36.png",
+    "positions": []
+  },
+  {
+    "id": 37,
+    "name": "ปลอกคอชมพู",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/37.png",
+    "positions": []
+  },
+  {
+    "id": 38,
+    "name": "ผ้าพันคอเขียว",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/38.png",
+    "positions": []
+  },
+  {
+    "id": 39,
+    "name": "มาลัยดอกไม้",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/39.png",
+    "positions": []
+  },
+  {
+    "id": 40,
+    "name": "โบว์ส้ม",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/40.png",
+    "positions": []
+  },
+  {
+    "id": 41,
+    "name": "ปลอกคอฟ้า",
+    "category": "accessory",
+    "imageUrl": "/assets/cosmetic/accessory/41.png",
+    "positions": []
+  },
+  {
+    "id": 42,
+    "name": "ดาบคริสตัล",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/42.png",
+    "positions": []
+  },
+  {
+    "id": 43,
+    "name": "ไม้เท้าลูกกวาด",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/43.png",
+    "positions": []
+  },
+  {
+    "id": 44,
+    "name": "มีดสั้น",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/44.png",
+    "positions": []
+  },
+  {
+    "id": 45,
+    "name": "ธนบัตรปึก",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/45.png",
+    "positions": []
+  },
+  {
+    "id": 46,
+    "name": "ขนนก",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/46.png",
+    "positions": []
+  },
+  {
+    "id": 47,
+    "name": "กระเป๋าถือเขียว",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/47.png",
+    "positions": []
+  },
+  {
+    "id": 48,
+    "name": "ขวานคู่",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/48.png",
+    "positions": []
+  },
+  {
+    "id": 49,
+    "name": "ลูกตาวิเศษ",
+    "category": "weapon",
+    "imageUrl": "/assets/cosmetic/weapon/49.png",
+    "positions": []
+  },
+  {
+    "id": 50,
+    "name": "ผีเสื้อส้ม",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/50.png",
+    "positions": [
+      {
+        "monsterId": 1,
+        "form": 4,
+        "x": 1.068,
+        "y": 0.0507,
+        "scale": 0.403,
+        "rotation": 0
+      }
+    ]
+  },
+  {
+    "id": 51,
+    "name": "ลูกเจี๊ยบชมพู",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/51.png",
+    "positions": []
+  },
+  {
+    "id": 52,
+    "name": "แมวส้ม",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/52.png",
+    "positions": []
+  },
+  {
+    "id": 53,
+    "name": "เต่าน้อย",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/53.png",
+    "positions": []
+  },
+  {
+    "id": 54,
+    "name": "เพนกวิน",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/54.png",
+    "positions": []
+  },
+  {
+    "id": 55,
+    "name": "แมงกะพรุน",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/55.png",
+    "positions": []
+  },
+  {
+    "id": 56,
+    "name": "หมูฟ้า",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/56.png",
+    "positions": []
+  },
+  {
+    "id": 57,
+    "name": "ปลาทอง",
+    "category": "pet",
+    "imageUrl": "/assets/cosmetic/pet/57.png",
+    "positions": []
+  },
+  {
+    "id": 58,
+    "name": "พรมคลื่นส้ม",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/58.png",
+    "positions": []
+  },
+  {
+    "id": 59,
+    "name": "พรมสายน้ำ",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/59.png",
+    "positions": []
+  },
+  {
+    "id": 60,
+    "name": "พรมดอกไม้",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/60.png",
+    "positions": []
+  },
+  {
+    "id": 61,
+    "name": "พรมเต็นท์เขียว",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/61.png",
+    "positions": []
+  },
+  {
+    "id": 62,
+    "name": "พรมม้วน",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/62.png",
+    "positions": []
+  },
+  {
+    "id": 63,
+    "name": "พรมวงรีเขียว",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/63.png",
+    "positions": []
+  },
+  {
+    "id": 64,
+    "name": "พรมยาวฟ้า",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/64.png",
+    "positions": []
+  },
+  {
+    "id": 65,
+    "name": "พรมพระจันทร์",
+    "category": "rug",
+    "imageUrl": "/assets/cosmetic/rug/65.png",
+    "positions": []
+  },
+  {
+    "id": 66,
+    "name": "บัลลังก์ฟ้า",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/66.png",
+    "positions": []
+  },
+  {
+    "id": 67,
+    "name": "ลูกโป่งหัวใจ",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/67.png",
+    "positions": []
+  },
+  {
+    "id": 68,
+    "name": "โคมไฟตั้งพื้น",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/68.png",
+    "positions": []
+  },
+  {
+    "id": 69,
+    "name": "หน้าต่าง",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/69.png",
+    "positions": []
+  },
+  {
+    "id": 70,
+    "name": "พระจันทร์ง่วง",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/70.png",
+    "positions": []
+  },
+  {
+    "id": 71,
+    "name": "พระอาทิตย์",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/71.png",
+    "positions": []
+  },
+  {
+    "id": 72,
+    "name": "ดาวง่วงนอน",
+    "category": "prop",
+    "imageUrl": "/assets/cosmetic/prop/72.png",
     "positions": []
   }
 ]

@@ -1,0 +1,1380 @@
+{
+  "caller/blue-hair": {
+    "nodeId": "1670:209",
+    "hash": "134ea4ab3a88e5d94e8e22fc8a86aa6a51fe3e78:837,44,710,1119",
+    "file": "apps/web/public/assets/caller/blue-hair.png",
+    "width": 653,
+    "height": 1024,
+    "art": {
+      "x": 841,
+      "y": 48,
+      "w": 702,
+      "h": 1101
+    }
+  },
+  "caller/yellow-hair-glasses": {
+    "nodeId": "1670:211",
+    "hash": "eefccbb65764bf169bc3f2ea7f9880aef096f6a0:837,44,710,1119",
+    "file": "apps/web/public/assets/caller/yellow-hair-glasses.png",
+    "width": 653,
+    "height": 1024,
+    "art": {
+      "x": 841,
+      "y": 48,
+      "w": 702,
+      "h": 1101
+    }
+  },
+  "cosmetic/accessory/35": {
+    "nodeId": "1670:103",
+    "hash": "dbc3d2f62396aae1a894f802ed5248d9ede9be8c:1114,83,160,95",
+    "file": "apps/web/public/assets/cosmetic/accessory/35.png",
+    "width": 152,
+    "height": 87,
+    "art": {
+      "x": 1118,
+      "y": 87,
+      "w": 152,
+      "h": 87
+    }
+  },
+  "cosmetic/accessory/36": {
+    "nodeId": "1670:105",
+    "hash": "dbc3d2f62396aae1a894f802ed5248d9ede9be8c:1134,242,120,311",
+    "file": "apps/web/public/assets/cosmetic/accessory/36.png",
+    "width": 112,
+    "height": 303,
+    "art": {
+      "x": 1138,
+      "y": 246,
+      "w": 112,
+      "h": 303
+    }
+  },
+  "cosmetic/accessory/37": {
+    "nodeId": "1670:107",
+    "hash": "dbc3d2f62396aae1a894f802ed5248d9ede9be8c:1013,616,362,251",
+    "file": "apps/web/public/assets/cosmetic/accessory/37.png",
+    "width": 354,
+    "height": 243,
+    "art": {
+      "x": 1017,
+      "y": 620,
+      "w": 354,
+      "h": 243
+    }
+  },
+  "cosmetic/accessory/38": {
+    "nodeId": "1670:113",
+    "hash": "58e8a26358d2636c62a180f6362144d76abe63ca:986,106,408,322",
+    "file": "apps/web/public/assets/cosmetic/accessory/38.png",
+    "width": 400,
+    "height": 314,
+    "art": {
+      "x": 990,
+      "y": 110,
+      "w": 400,
+      "h": 314
+    }
+  },
+  "cosmetic/accessory/39": {
+    "nodeId": "1670:115",
+    "hash": "58e8a26358d2636c62a180f6362144d76abe63ca:1016,517,344,147",
+    "file": "apps/web/public/assets/cosmetic/accessory/39.png",
+    "width": 336,
+    "height": 139,
+    "art": {
+      "x": 1020,
+      "y": 521,
+      "w": 336,
+      "h": 139
+    }
+  },
+  "cosmetic/accessory/40": {
+    "nodeId": "1670:117",
+    "hash": "58e8a26358d2636c62a180f6362144d76abe63ca:1055,728,278,285",
+    "file": "apps/web/public/assets/cosmetic/accessory/40.png",
+    "width": 270,
+    "height": 277,
+    "art": {
+      "x": 1059,
+      "y": 732,
+      "w": 270,
+      "h": 277
+    }
+  },
+  "cosmetic/accessory/41": {
+    "nodeId": "1670:119",
+    "hash": "58e8a26358d2636c62a180f6362144d76abe63ca:1040,1158,308,110",
+    "file": "apps/web/public/assets/cosmetic/accessory/41.png",
+    "width": 300,
+    "height": 102,
+    "art": {
+      "x": 1044,
+      "y": 1162,
+      "w": 300,
+      "h": 102
+    }
+  },
+  "cosmetic/accessory/7": {
+    "nodeId": "1670:109",
+    "hash": "dbc3d2f62396aae1a894f802ed5248d9ede9be8c:1052,903,284,144",
+    "file": "apps/web/public/assets/cosmetic/accessory/7.png",
+    "width": 276,
+    "height": 136,
+    "art": {
+      "x": 1056,
+      "y": 907,
+      "w": 276,
+      "h": 136
+    }
+  },
+  "cosmetic/accessory/8": {
+    "nodeId": "1670:111",
+    "hash": "dbc3d2f62396aae1a894f802ed5248d9ede9be8c:1122,1148,144,173",
+    "file": "apps/web/public/assets/cosmetic/accessory/8.png",
+    "width": 136,
+    "height": 165,
+    "art": {
+      "x": 1126,
+      "y": 1152,
+      "w": 136,
+      "h": 165
+    }
+  },
+  "cosmetic/back/28": {
+    "nodeId": "1670:87",
+    "hash": "c959aa3be6e134aa97b4d18e42eb7526bfda08e5:963,553,462,222",
+    "file": "apps/web/public/assets/cosmetic/back/28.png",
+    "width": 454,
+    "height": 214,
+    "art": {
+      "x": 967,
+      "y": 557,
+      "w": 454,
+      "h": 214
+    }
+  },
+  "cosmetic/back/29": {
+    "nodeId": "1670:89",
+    "hash": "c959aa3be6e134aa97b4d18e42eb7526bfda08e5:928,862,532,483",
+    "file": "apps/web/public/assets/cosmetic/back/29.png",
+    "width": 524,
+    "height": 475,
+    "art": {
+      "x": 932,
+      "y": 866,
+      "w": 524,
+      "h": 475
+    }
+  },
+  "cosmetic/back/30": {
+    "nodeId": "1670:93",
+    "hash": "16372d2bacb7d01c2299d88a1288fe251b8b48cf:828,545,732,636",
+    "file": "apps/web/public/assets/cosmetic/back/30.png",
+    "width": 724,
+    "height": 628,
+    "art": {
+      "x": 832,
+      "y": 549,
+      "w": 724,
+      "h": 628
+    }
+  },
+  "cosmetic/back/31": {
+    "nodeId": "1670:95",
+    "hash": "16372d2bacb7d01c2299d88a1288fe251b8b48cf:698,1046,992,466",
+    "file": "apps/web/public/assets/cosmetic/back/31.png",
+    "width": 984,
+    "height": 458,
+    "art": {
+      "x": 702,
+      "y": 1050,
+      "w": 984,
+      "h": 458
+    }
+  },
+  "cosmetic/back/32": {
+    "nodeId": "1670:97",
+    "hash": "b05cb8eaa31fc5c00a80b7fb67d23e50da899187:785,102,818,465",
+    "file": "apps/web/public/assets/cosmetic/back/32.png",
+    "width": 810,
+    "height": 457,
+    "art": {
+      "x": 789,
+      "y": 106,
+      "w": 810,
+      "h": 457
+    }
+  },
+  "cosmetic/back/33": {
+    "nodeId": "1670:99",
+    "hash": "b05cb8eaa31fc5c00a80b7fb67d23e50da899187:872,571,644,621",
+    "file": "apps/web/public/assets/cosmetic/back/33.png",
+    "width": 636,
+    "height": 613,
+    "art": {
+      "x": 876,
+      "y": 575,
+      "w": 636,
+      "h": 613
+    }
+  },
+  "cosmetic/back/34": {
+    "nodeId": "1670:101",
+    "hash": "24c7e06f764013dc6c18c5b11860cd1fd40bd5c0:1018,133,385,419",
+    "file": "apps/web/public/assets/cosmetic/back/34.png",
+    "width": 377,
+    "height": 411,
+    "art": {
+      "x": 1022,
+      "y": 137,
+      "w": 377,
+      "h": 411
+    }
+  },
+  "cosmetic/back/5": {
+    "nodeId": "1670:91",
+    "hash": "16372d2bacb7d01c2299d88a1288fe251b8b48cf:940,110,549,469",
+    "file": "apps/web/public/assets/cosmetic/back/5.png",
+    "width": 541,
+    "height": 461,
+    "art": {
+      "x": 944,
+      "y": 114,
+      "w": 541,
+      "h": 461
+    }
+  },
+  "cosmetic/back/6": {
+    "nodeId": "1670:85",
+    "hash": "c959aa3be6e134aa97b4d18e42eb7526bfda08e5:671,207,1046,330",
+    "file": "apps/web/public/assets/cosmetic/back/6.png",
+    "width": 1024,
+    "height": 318,
+    "art": {
+      "x": 675,
+      "y": 211,
+      "w": 1038,
+      "h": 322
+    }
+  },
+  "cosmetic/face/21": {
+    "nodeId": "1670:67",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1135,23,115,141",
+    "file": "apps/web/public/assets/cosmetic/face/21.png",
+    "width": 107,
+    "height": 133,
+    "art": {
+      "x": 1139,
+      "y": 27,
+      "w": 107,
+      "h": 133
+    }
+  },
+  "cosmetic/face/22": {
+    "nodeId": "1670:69",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1136,173,137,91",
+    "file": "apps/web/public/assets/cosmetic/face/22.png",
+    "width": 129,
+    "height": 83,
+    "art": {
+      "x": 1140,
+      "y": 177,
+      "w": 129,
+      "h": 83
+    }
+  },
+  "cosmetic/face/23": {
+    "nodeId": "1670:71",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1079,317,230,80",
+    "file": "apps/web/public/assets/cosmetic/face/23.png",
+    "width": 222,
+    "height": 72,
+    "art": {
+      "x": 1083,
+      "y": 321,
+      "w": 222,
+      "h": 72
+    }
+  },
+  "cosmetic/face/24": {
+    "nodeId": "1670:73",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1082,438,224,227",
+    "file": "apps/web/public/assets/cosmetic/face/24.png",
+    "width": 216,
+    "height": 219,
+    "art": {
+      "x": 1086,
+      "y": 442,
+      "w": 216,
+      "h": 219
+    }
+  },
+  "cosmetic/face/25": {
+    "nodeId": "1670:77",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1078,883,232,106",
+    "file": "apps/web/public/assets/cosmetic/face/25.png",
+    "width": 224,
+    "height": 98,
+    "art": {
+      "x": 1082,
+      "y": 887,
+      "w": 224,
+      "h": 98
+    }
+  },
+  "cosmetic/face/26": {
+    "nodeId": "1670:81",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1117,1186,154,215",
+    "file": "apps/web/public/assets/cosmetic/face/26.png",
+    "width": 146,
+    "height": 207,
+    "art": {
+      "x": 1121,
+      "y": 1190,
+      "w": 146,
+      "h": 207
+    }
+  },
+  "cosmetic/face/27": {
+    "nodeId": "1670:83",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1061,1439,266,91",
+    "file": "apps/web/public/assets/cosmetic/face/27.png",
+    "width": 258,
+    "height": 83,
+    "art": {
+      "x": 1065,
+      "y": 1443,
+      "w": 258,
+      "h": 83
+    }
+  },
+  "cosmetic/face/3": {
+    "nodeId": "1670:75",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1075,723,238,98",
+    "file": "apps/web/public/assets/cosmetic/face/3.png",
+    "width": 230,
+    "height": 90,
+    "art": {
+      "x": 1079,
+      "y": 727,
+      "w": 230,
+      "h": 90
+    }
+  },
+  "cosmetic/face/4": {
+    "nodeId": "1670:79",
+    "hash": "39468b2556ccaa11feb6b608fb3bbbec46cfdad9:1063,1010,262,148",
+    "file": "apps/web/public/assets/cosmetic/face/4.png",
+    "width": 254,
+    "height": 140,
+    "art": {
+      "x": 1067,
+      "y": 1014,
+      "w": 254,
+      "h": 140
+    }
+  },
+  "cosmetic/head/1": {
+    "nodeId": "1670:47",
+    "hash": "4e23d55eddeed66cec24e38fa73c142c649078fe:1007,274,374,325",
+    "file": "apps/web/public/assets/cosmetic/head/1.png",
+    "width": 366,
+    "height": 317,
+    "art": {
+      "x": 1011,
+      "y": 278,
+      "w": 366,
+      "h": 317
+    }
+  },
+  "cosmetic/head/13": {
+    "nodeId": "1670:49",
+    "hash": "4e23d55eddeed66cec24e38fa73c142c649078fe:965,712,458,434",
+    "file": "apps/web/public/assets/cosmetic/head/13.png",
+    "width": 450,
+    "height": 426,
+    "art": {
+      "x": 969,
+      "y": 716,
+      "w": 450,
+      "h": 426
+    }
+  },
+  "cosmetic/head/14": {
+    "nodeId": "1670:51",
+    "hash": "4e23d55eddeed66cec24e38fa73c142c649078fe:1034,1223,321,334",
+    "file": "apps/web/public/assets/cosmetic/head/14.png",
+    "width": 313,
+    "height": 326,
+    "art": {
+      "x": 1038,
+      "y": 1227,
+      "w": 313,
+      "h": 326
+    }
+  },
+  "cosmetic/head/15": {
+    "nodeId": "1670:53",
+    "hash": "dc88778e5ad98f0c6c5936851e12cbd3dcdd0a46:1044,110,269,291",
+    "file": "apps/web/public/assets/cosmetic/head/15.png",
+    "width": 261,
+    "height": 283,
+    "art": {
+      "x": 1048,
+      "y": 114,
+      "w": 261,
+      "h": 283
+    }
+  },
+  "cosmetic/head/16": {
+    "nodeId": "1670:55",
+    "hash": "dc88778e5ad98f0c6c5936851e12cbd3dcdd0a46:987,419,414,333",
+    "file": "apps/web/public/assets/cosmetic/head/16.png",
+    "width": 406,
+    "height": 325,
+    "art": {
+      "x": 991,
+      "y": 423,
+      "w": 406,
+      "h": 325
+    }
+  },
+  "cosmetic/head/17": {
+    "nodeId": "1670:57",
+    "hash": "dc88778e5ad98f0c6c5936851e12cbd3dcdd0a46:1012,761,364,364",
+    "file": "apps/web/public/assets/cosmetic/head/17.png",
+    "width": 356,
+    "height": 356,
+    "art": {
+      "x": 1016,
+      "y": 765,
+      "w": 356,
+      "h": 356
+    }
+  },
+  "cosmetic/head/18": {
+    "nodeId": "1670:59",
+    "hash": "dc88778e5ad98f0c6c5936851e12cbd3dcdd0a46:1026,1171,336,348",
+    "file": "apps/web/public/assets/cosmetic/head/18.png",
+    "width": 328,
+    "height": 340,
+    "art": {
+      "x": 1030,
+      "y": 1175,
+      "w": 328,
+      "h": 340
+    }
+  },
+  "cosmetic/head/19": {
+    "nodeId": "1670:61",
+    "hash": "cf7524e434a77316930e44897020817ca4ce083d:973,171,442,361",
+    "file": "apps/web/public/assets/cosmetic/head/19.png",
+    "width": 434,
+    "height": 353,
+    "art": {
+      "x": 977,
+      "y": 175,
+      "w": 434,
+      "h": 353
+    }
+  },
+  "cosmetic/head/2": {
+    "nodeId": "1670:63",
+    "hash": "cf7524e434a77316930e44897020817ca4ce083d:923,615,542,283",
+    "file": "apps/web/public/assets/cosmetic/head/2.png",
+    "width": 534,
+    "height": 275,
+    "art": {
+      "x": 927,
+      "y": 619,
+      "w": 534,
+      "h": 275
+    }
+  },
+  "cosmetic/head/20": {
+    "nodeId": "1670:65",
+    "hash": "cf7524e434a77316930e44897020817ca4ce083d:939,1022,510,331",
+    "file": "apps/web/public/assets/cosmetic/head/20.png",
+    "width": 502,
+    "height": 323,
+    "art": {
+      "x": 943,
+      "y": 1026,
+      "w": 502,
+      "h": 323
+    }
+  },
+  "cosmetic/pet/10": {
+    "nodeId": "1670:155",
+    "hash": "84ea6b65232a427cd73b74de7c46a178673f2817:1049,906,290,234",
+    "file": "apps/web/public/assets/cosmetic/pet/10.png",
+    "width": 282,
+    "height": 226,
+    "art": {
+      "x": 1053,
+      "y": 910,
+      "w": 282,
+      "h": 226
+    }
+  },
+  "cosmetic/pet/50": {
+    "nodeId": "1670:139",
+    "hash": "38a60b91d59c972f6e4c48104d86a9c542dd26ba:1084,99,220,173",
+    "file": "apps/web/public/assets/cosmetic/pet/50.png",
+    "width": 212,
+    "height": 165,
+    "art": {
+      "x": 1088,
+      "y": 103,
+      "w": 212,
+      "h": 165
+    }
+  },
+  "cosmetic/pet/51": {
+    "nodeId": "1670:141",
+    "hash": "38a60b91d59c972f6e4c48104d86a9c542dd26ba:1050,315,288,298",
+    "file": "apps/web/public/assets/cosmetic/pet/51.png",
+    "width": 280,
+    "height": 290,
+    "art": {
+      "x": 1054,
+      "y": 319,
+      "w": 280,
+      "h": 290
+    }
+  },
+  "cosmetic/pet/52": {
+    "nodeId": "1670:143",
+    "hash": "38a60b91d59c972f6e4c48104d86a9c542dd26ba:1053,772,301,228",
+    "file": "apps/web/public/assets/cosmetic/pet/52.png",
+    "width": 293,
+    "height": 220,
+    "art": {
+      "x": 1057,
+      "y": 776,
+      "w": 293,
+      "h": 220
+    }
+  },
+  "cosmetic/pet/53": {
+    "nodeId": "1670:145",
+    "hash": "38a60b91d59c972f6e4c48104d86a9c542dd26ba:1060,1061,268,203",
+    "file": "apps/web/public/assets/cosmetic/pet/53.png",
+    "width": 260,
+    "height": 195,
+    "art": {
+      "x": 1064,
+      "y": 1065,
+      "w": 260,
+      "h": 195
+    }
+  },
+  "cosmetic/pet/54": {
+    "nodeId": "1670:147",
+    "hash": "38a60b91d59c972f6e4c48104d86a9c542dd26ba:1077,1310,234,297",
+    "file": "apps/web/public/assets/cosmetic/pet/54.png",
+    "width": 226,
+    "height": 289,
+    "art": {
+      "x": 1081,
+      "y": 1314,
+      "w": 226,
+      "h": 289
+    }
+  },
+  "cosmetic/pet/55": {
+    "nodeId": "1670:149",
+    "hash": "84ea6b65232a427cd73b74de7c46a178673f2817:1099,35,182,278",
+    "file": "apps/web/public/assets/cosmetic/pet/55.png",
+    "width": 174,
+    "height": 270,
+    "art": {
+      "x": 1103,
+      "y": 39,
+      "w": 174,
+      "h": 270
+    }
+  },
+  "cosmetic/pet/56": {
+    "nodeId": "1670:151",
+    "hash": "84ea6b65232a427cd73b74de7c46a178673f2817:1064,357,260,217",
+    "file": "apps/web/public/assets/cosmetic/pet/56.png",
+    "width": 252,
+    "height": 209,
+    "art": {
+      "x": 1068,
+      "y": 361,
+      "w": 252,
+      "h": 209
+    }
+  },
+  "cosmetic/pet/57": {
+    "nodeId": "1670:153",
+    "hash": "84ea6b65232a427cd73b74de7c46a178673f2817:1098,576,192,319",
+    "file": "apps/web/public/assets/cosmetic/pet/57.png",
+    "width": 184,
+    "height": 311,
+    "art": {
+      "x": 1102,
+      "y": 580,
+      "w": 184,
+      "h": 311
+    }
+  },
+  "cosmetic/prop/11": {
+    "nodeId": "1670:175",
+    "hash": "4a75713148d7492f6169dd6932bb9dadb5ea55cf:969,142,450,437",
+    "file": "apps/web/public/assets/cosmetic/prop/11.png",
+    "width": 442,
+    "height": 429,
+    "art": {
+      "x": 973,
+      "y": 146,
+      "w": 442,
+      "h": 429
+    }
+  },
+  "cosmetic/prop/66": {
+    "nodeId": "1670:177",
+    "hash": "4a75713148d7492f6169dd6932bb9dadb5ea55cf:1039,661,310,474",
+    "file": "apps/web/public/assets/cosmetic/prop/66.png",
+    "width": 302,
+    "height": 466,
+    "art": {
+      "x": 1043,
+      "y": 665,
+      "w": 302,
+      "h": 466
+    }
+  },
+  "cosmetic/prop/67": {
+    "nodeId": "1670:179",
+    "hash": "4a75713148d7492f6169dd6932bb9dadb5ea55cf:1070,1189,254,392",
+    "file": "apps/web/public/assets/cosmetic/prop/67.png",
+    "width": 246,
+    "height": 384,
+    "art": {
+      "x": 1074,
+      "y": 1193,
+      "w": 246,
+      "h": 384
+    }
+  },
+  "cosmetic/prop/68": {
+    "nodeId": "1670:181",
+    "hash": "31853d1450e2762926160a1fa677381527b4d92d:1112,42,164,444",
+    "file": "apps/web/public/assets/cosmetic/prop/68.png",
+    "width": 156,
+    "height": 436,
+    "art": {
+      "x": 1116,
+      "y": 46,
+      "w": 156,
+      "h": 436
+    }
+  },
+  "cosmetic/prop/69": {
+    "nodeId": "1670:183",
+    "hash": "31853d1450e2762926160a1fa677381527b4d92d:1066,523,256,296",
+    "file": "apps/web/public/assets/cosmetic/prop/69.png",
+    "width": 248,
+    "height": 288,
+    "art": {
+      "x": 1070,
+      "y": 527,
+      "w": 248,
+      "h": 288
+    }
+  },
+  "cosmetic/prop/70": {
+    "nodeId": "1670:185",
+    "hash": "31853d1450e2762926160a1fa677381527b4d92d:1054,860,307,335",
+    "file": "apps/web/public/assets/cosmetic/prop/70.png",
+    "width": 299,
+    "height": 327,
+    "art": {
+      "x": 1058,
+      "y": 864,
+      "w": 299,
+      "h": 327
+    }
+  },
+  "cosmetic/prop/71": {
+    "nodeId": "1670:187",
+    "hash": "e203385b746d1461f90d6791e1d71a05a63f2108:997,210,402,383",
+    "file": "apps/web/public/assets/cosmetic/prop/71.png",
+    "width": 394,
+    "height": 375,
+    "art": {
+      "x": 1001,
+      "y": 214,
+      "w": 394,
+      "h": 375
+    }
+  },
+  "cosmetic/prop/72": {
+    "nodeId": "1670:189",
+    "hash": "e203385b746d1461f90d6791e1d71a05a63f2108:1001,684,418,732",
+    "file": "apps/web/public/assets/cosmetic/prop/72.png",
+    "width": 410,
+    "height": 724,
+    "art": {
+      "x": 1005,
+      "y": 688,
+      "w": 410,
+      "h": 724
+    }
+  },
+  "cosmetic/rug/12": {
+    "nodeId": "1670:157",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:981,96,426,145",
+    "file": "apps/web/public/assets/cosmetic/rug/12.png",
+    "width": 418,
+    "height": 137,
+    "art": {
+      "x": 985,
+      "y": 100,
+      "w": 418,
+      "h": 137
+    }
+  },
+  "cosmetic/rug/58": {
+    "nodeId": "1670:159",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:1026,269,386,149",
+    "file": "apps/web/public/assets/cosmetic/rug/58.png",
+    "width": 378,
+    "height": 141,
+    "art": {
+      "x": 1030,
+      "y": 273,
+      "w": 378,
+      "h": 141
+    }
+  },
+  "cosmetic/rug/59": {
+    "nodeId": "1670:161",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:1511,369,310,227",
+    "file": "apps/web/public/assets/cosmetic/rug/59.png",
+    "width": 302,
+    "height": 219,
+    "art": {
+      "x": 1515,
+      "y": 373,
+      "w": 302,
+      "h": 219
+    }
+  },
+  "cosmetic/rug/60": {
+    "nodeId": "1670:163",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:920,455,482,165",
+    "file": "apps/web/public/assets/cosmetic/rug/60.png",
+    "width": 474,
+    "height": 157,
+    "art": {
+      "x": 924,
+      "y": 459,
+      "w": 474,
+      "h": 157
+    }
+  },
+  "cosmetic/rug/61": {
+    "nodeId": "1670:165",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:987,651,413,152",
+    "file": "apps/web/public/assets/cosmetic/rug/61.png",
+    "width": 405,
+    "height": 144,
+    "art": {
+      "x": 991,
+      "y": 655,
+      "w": 405,
+      "h": 144
+    }
+  },
+  "cosmetic/rug/62": {
+    "nodeId": "1670:167",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:1003,842,443,120",
+    "file": "apps/web/public/assets/cosmetic/rug/62.png",
+    "width": 435,
+    "height": 112,
+    "art": {
+      "x": 1007,
+      "y": 846,
+      "w": 435,
+      "h": 112
+    }
+  },
+  "cosmetic/rug/63": {
+    "nodeId": "1670:169",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:1034,1013,320,119",
+    "file": "apps/web/public/assets/cosmetic/rug/63.png",
+    "width": 312,
+    "height": 111,
+    "art": {
+      "x": 1038,
+      "y": 1017,
+      "w": 312,
+      "h": 111
+    }
+  },
+  "cosmetic/rug/64": {
+    "nodeId": "1670:171",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:969,1157,462,172",
+    "file": "apps/web/public/assets/cosmetic/rug/64.png",
+    "width": 454,
+    "height": 164,
+    "art": {
+      "x": 973,
+      "y": 1161,
+      "w": 454,
+      "h": 164
+    }
+  },
+  "cosmetic/rug/65": {
+    "nodeId": "1670:173",
+    "hash": "1edf787174eff528cb8cbf957a7e2bbf7acf4acd:933,1362,424,179",
+    "file": "apps/web/public/assets/cosmetic/rug/65.png",
+    "width": 416,
+    "height": 171,
+    "art": {
+      "x": 937,
+      "y": 1366,
+      "w": 416,
+      "h": 171
+    }
+  },
+  "cosmetic/weapon/42": {
+    "nodeId": "1670:121",
+    "hash": "1175686ad62cb72f03214f08983606626ec6c14f:1122,63,144,474",
+    "file": "apps/web/public/assets/cosmetic/weapon/42.png",
+    "width": 136,
+    "height": 466,
+    "art": {
+      "x": 1126,
+      "y": 67,
+      "w": 136,
+      "h": 466
+    }
+  },
+  "cosmetic/weapon/43": {
+    "nodeId": "1670:123",
+    "hash": "1175686ad62cb72f03214f08983606626ec6c14f:1064,613,197,414",
+    "file": "apps/web/public/assets/cosmetic/weapon/43.png",
+    "width": 189,
+    "height": 406,
+    "art": {
+      "x": 1068,
+      "y": 617,
+      "w": 189,
+      "h": 406
+    }
+  },
+  "cosmetic/weapon/44": {
+    "nodeId": "1670:125",
+    "hash": "1175686ad62cb72f03214f08983606626ec6c14f:1150,1051,88,329",
+    "file": "apps/web/public/assets/cosmetic/weapon/44.png",
+    "width": 80,
+    "height": 321,
+    "art": {
+      "x": 1154,
+      "y": 1055,
+      "w": 80,
+      "h": 321
+    }
+  },
+  "cosmetic/weapon/45": {
+    "nodeId": "1670:127",
+    "hash": "1175686ad62cb72f03214f08983606626ec6c14f:1069,1455,251,141",
+    "file": "apps/web/public/assets/cosmetic/weapon/45.png",
+    "width": 243,
+    "height": 133,
+    "art": {
+      "x": 1073,
+      "y": 1459,
+      "w": 243,
+      "h": 133
+    }
+  },
+  "cosmetic/weapon/46": {
+    "nodeId": "1670:131",
+    "hash": "7a9bc43bb93681bd7828e413e3e63d511c40929f:1437,95,242,332",
+    "file": "apps/web/public/assets/cosmetic/weapon/46.png",
+    "width": 234,
+    "height": 324,
+    "art": {
+      "x": 1441,
+      "y": 99,
+      "w": 234,
+      "h": 324
+    }
+  },
+  "cosmetic/weapon/47": {
+    "nodeId": "1670:133",
+    "hash": "7a9bc43bb93681bd7828e413e3e63d511c40929f:1050,504,288,316",
+    "file": "apps/web/public/assets/cosmetic/weapon/47.png",
+    "width": 280,
+    "height": 308,
+    "art": {
+      "x": 1054,
+      "y": 508,
+      "w": 280,
+      "h": 308
+    }
+  },
+  "cosmetic/weapon/48": {
+    "nodeId": "1670:135",
+    "hash": "7a9bc43bb93681bd7828e413e3e63d511c40929f:1022,845,344,459",
+    "file": "apps/web/public/assets/cosmetic/weapon/48.png",
+    "width": 336,
+    "height": 451,
+    "art": {
+      "x": 1026,
+      "y": 849,
+      "w": 336,
+      "h": 451
+    }
+  },
+  "cosmetic/weapon/49": {
+    "nodeId": "1670:137",
+    "hash": "7a9bc43bb93681bd7828e413e3e63d511c40929f:1055,1386,278,179",
+    "file": "apps/web/public/assets/cosmetic/weapon/49.png",
+    "width": 270,
+    "height": 171,
+    "art": {
+      "x": 1059,
+      "y": 1390,
+      "w": 270,
+      "h": 171
+    }
+  },
+  "cosmetic/weapon/9": {
+    "nodeId": "1670:129",
+    "hash": "7a9bc43bb93681bd7828e413e3e63d511c40929f:1075,19,214,453",
+    "file": "apps/web/public/assets/cosmetic/weapon/9.png",
+    "width": 206,
+    "height": 445,
+    "art": {
+      "x": 1079,
+      "y": 23,
+      "w": 206,
+      "h": 445
+    }
+  },
+  "emoji/angry": {
+    "nodeId": "1670:213",
+    "hash": "024bd816fcdfd9fd3cb69ad961991dd4cf21a6a1:770,140,848,852",
+    "file": "apps/web/src/assets/emoji/angry.png",
+    "width": 840,
+    "height": 844,
+    "art": {
+      "x": 774,
+      "y": 144,
+      "w": 840,
+      "h": 844
+    }
+  },
+  "emoji/love": {
+    "nodeId": "1670:215",
+    "hash": "d2646e4c51a59b2cf61630e7e31360807cd1857b:770,140,848,852",
+    "file": "apps/web/src/assets/emoji/love.png",
+    "width": 840,
+    "height": 844,
+    "art": {
+      "x": 774,
+      "y": 144,
+      "w": 840,
+      "h": 844
+    }
+  },
+  "emoji/money": {
+    "nodeId": "1670:217",
+    "hash": "211c059a63ef2a75b30534a35213d0452a608138:770,140,848,917",
+    "file": "apps/web/src/assets/emoji/money.png",
+    "width": 840,
+    "height": 909,
+    "art": {
+      "x": 774,
+      "y": 144,
+      "w": 840,
+      "h": 909
+    }
+  },
+  "emoji/oh": {
+    "nodeId": "1670:219",
+    "hash": "dd6ed6999eb4393bbbb0fbf6609269fdd6f30cd1:770,140,855,852",
+    "file": "apps/web/src/assets/emoji/oh.png",
+    "width": 846,
+    "height": 844,
+    "art": {
+      "x": 774,
+      "y": 144,
+      "w": 846,
+      "h": 844
+    }
+  },
+  "emoji/sad": {
+    "nodeId": "1670:221",
+    "hash": "e28073f1fcf690a642a84b458cd8a161f21571c0:770,140,848,852",
+    "file": "apps/web/src/assets/emoji/sad.png",
+    "width": 840,
+    "height": 844,
+    "art": {
+      "x": 774,
+      "y": 144,
+      "w": 840,
+      "h": 844
+    }
+  },
+  "emoji/silly": {
+    "nodeId": "1670:223",
+    "hash": "c45633f12a0a02993a5c908d145ca14d41fd420e:770,140,848,852",
+    "file": "apps/web/src/assets/emoji/silly.png",
+    "width": 840,
+    "height": 844,
+    "art": {
+      "x": 774,
+      "y": 144,
+      "w": 840,
+      "h": 844
+    }
+  },
+  "item/1": {
+    "nodeId": "1670:41",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:1154,867,754,461",
+    "file": "apps/web/public/assets/item/1.png",
+    "width": 746,
+    "height": 453,
+    "art": {
+      "x": 1158,
+      "y": 871,
+      "w": 746,
+      "h": 453
+    }
+  },
+  "item/2": {
+    "nodeId": "1670:29",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:1171,61,647,763",
+    "file": "apps/web/public/assets/item/2.png",
+    "width": 639,
+    "height": 755,
+    "art": {
+      "x": 1175,
+      "y": 65,
+      "w": 639,
+      "h": 755
+    }
+  },
+  "item/3": {
+    "nodeId": "1670:33",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:1897,98,412,588",
+    "file": "apps/web/public/assets/item/3.png",
+    "width": 404,
+    "height": 580,
+    "art": {
+      "x": 1901,
+      "y": 102,
+      "w": 404,
+      "h": 580
+    }
+  },
+  "item/4": {
+    "nodeId": "1670:39",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:1929,741,404,500",
+    "file": "apps/web/public/assets/item/4.png",
+    "width": 396,
+    "height": 492,
+    "art": {
+      "x": 1933,
+      "y": 745,
+      "w": 396,
+      "h": 492
+    }
+  },
+  "monster/1/egg": {
+    "nodeId": "1670:199",
+    "hash": "256976a8268b38466bd1e5d754d04e0eff0465a4:718,302,952,1148",
+    "file": "apps/web/public/assets/monster/1/egg.png",
+    "width": 848,
+    "height": 1024,
+    "art": {
+      "x": 723,
+      "y": 307,
+      "w": 942,
+      "h": 1138
+    }
+  },
+  "monster/1/form1": {
+    "nodeId": "1670:191",
+    "hash": "0aa48b69e4ecafdc26e1779b58d0b88cbe17619d:781,504,800,522",
+    "file": "apps/web/public/assets/monster/1/form1.png",
+    "width": 792,
+    "height": 514,
+    "art": {
+      "x": 785,
+      "y": 508,
+      "w": 792,
+      "h": 514
+    }
+  },
+  "monster/1/form2": {
+    "nodeId": "1670:193",
+    "hash": "e733e3c018aacaae2aa63fa51f1a29941893cc7a:781,472,800,554",
+    "file": "apps/web/public/assets/monster/1/form2.png",
+    "width": 792,
+    "height": 546,
+    "art": {
+      "x": 785,
+      "y": 476,
+      "w": 792,
+      "h": 546
+    }
+  },
+  "monster/1/form3": {
+    "nodeId": "1670:195",
+    "hash": "7ccfeda70441b8a16433fb57391fc6617a32d51e:778,440,832,586",
+    "file": "apps/web/public/assets/monster/1/form3.png",
+    "width": 824,
+    "height": 577,
+    "art": {
+      "x": 782,
+      "y": 445,
+      "w": 824,
+      "h": 577
+    }
+  },
+  "monster/1/form4": {
+    "nodeId": "1670:197",
+    "hash": "9632f7ff0e1b4addf8fe98684ef4c0f0c619800c:718,319,952,753",
+    "file": "apps/web/public/assets/monster/1/form4.png",
+    "width": 944,
+    "height": 744,
+    "art": {
+      "x": 722,
+      "y": 323,
+      "w": 944,
+      "h": 744
+    }
+  },
+  "monster/2/form2": {
+    "nodeId": "1670:201",
+    "hash": "d75afb5df95ce064de84f86ba622807d5f6ec1c0:552,193,870,775",
+    "file": "apps/web/public/assets/monster/2/form2.png",
+    "width": 788,
+    "height": 652,
+    "art": {
+      "x": 630,
+      "y": 198,
+      "w": 788,
+      "h": 652
+    }
+  },
+  "monster/2/form3": {
+    "nodeId": "1670:203",
+    "hash": "b6a3d33d98cf92d7f740c73fba0c9c8e55006644:515,193,1018,775",
+    "file": "apps/web/public/assets/monster/2/form3.png",
+    "width": 1010,
+    "height": 683,
+    "art": {
+      "x": 519,
+      "y": 198,
+      "w": 1010,
+      "h": 683
+    }
+  },
+  "monster/3/form1": {
+    "nodeId": "1670:205",
+    "hash": "6d1da79ecfb3c9b0a0609f920dbb74a37ea87216:884,291,620,703",
+    "file": "apps/web/public/assets/monster/3/form1.png",
+    "width": 612,
+    "height": 693,
+    "art": {
+      "x": 888,
+      "y": 296,
+      "w": 612,
+      "h": 693
+    }
+  },
+  "monster/4/form1": {
+    "nodeId": "1670:207",
+    "hash": "eb81f13eb1b45c815d6b3dc777696c92ea3b5a19:771,381,846,653",
+    "file": "apps/web/public/assets/monster/4/form1.png",
+    "width": 838,
+    "height": 645,
+    "art": {
+      "x": 775,
+      "y": 385,
+      "w": 838,
+      "h": 645
+    }
+  },
+  "ui/bg-swirl": {
+    "nodeId": "1670:233",
+    "hash": "152865acc77551b30c6f87109958cb8c64a7ee36:0,0,1920,1080",
+    "file": "apps/web/src/assets/ui/bg-swirl.png",
+    "width": 1920,
+    "height": 1080,
+    "art": {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080
+    }
+  },
+  "ui/deco-flower": {
+    "nodeId": "1670:235",
+    "hash": "2bbf9d0e0e015b139d3427f81f6a22f1c4ec7d50:571,561,477,449",
+    "file": "apps/web/src/assets/ui/deco-flower.png",
+    "width": 469,
+    "height": 441,
+    "art": {
+      "x": 575,
+      "y": 565,
+      "w": 469,
+      "h": 441
+    }
+  },
+  "ui/hay": {
+    "nodeId": "1670:231",
+    "hash": "c7d0ce65b10ccae4318a323860409167c774bf43:214,401,1244,1987",
+    "file": "apps/web/src/assets/ui/hay.png",
+    "width": 1235,
+    "height": 1982,
+    "art": {
+      "x": 218,
+      "y": 406,
+      "w": 1235,
+      "h": 1982
+    }
+  },
+  "ui/intro-cake": {
+    "nodeId": "1670:45",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:523,1151,486,349",
+    "file": "apps/web/src/assets/ui/intro-cake.png",
+    "width": 478,
+    "height": 341,
+    "art": {
+      "x": 527,
+      "y": 1155,
+      "w": 478,
+      "h": 341
+    }
+  },
+  "ui/intro-car": {
+    "nodeId": "1670:37",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:521,532,582,303",
+    "file": "apps/web/src/assets/ui/intro-car.png",
+    "width": 574,
+    "height": 295,
+    "art": {
+      "x": 525,
+      "y": 536,
+      "w": 574,
+      "h": 295
+    }
+  },
+  "ui/intro-congrats": {
+    "nodeId": "1670:27",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:547,58,442,374",
+    "file": "apps/web/src/assets/ui/intro-congrats.png",
+    "width": 434,
+    "height": 366,
+    "art": {
+      "x": 551,
+      "y": 62,
+      "w": 434,
+      "h": 366
+    }
+  },
+  "ui/intro-gift": {
+    "nodeId": "1670:31",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:78,97,408,345",
+    "file": "apps/web/src/assets/ui/intro-gift.png",
+    "width": 400,
+    "height": 337,
+    "art": {
+      "x": 82,
+      "y": 101,
+      "w": 400,
+      "h": 337
+    }
+  },
+  "ui/intro-japan": {
+    "nodeId": "1670:43",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:120,960,466,250",
+    "file": "apps/web/src/assets/ui/intro-japan.png",
+    "width": 458,
+    "height": 242,
+    "art": {
+      "x": 124,
+      "y": 964,
+      "w": 458,
+      "h": 242
+    }
+  },
+  "ui/intro-phone": {
+    "nodeId": "1670:35",
+    "hash": "19f43858072368cadb94621393680f39670b5c46:128,479,323,345",
+    "file": "apps/web/src/assets/ui/intro-phone.png",
+    "width": 315,
+    "height": 337,
+    "art": {
+      "x": 132,
+      "y": 483,
+      "w": 315,
+      "h": 337
+    }
+  },
+  "ui/logo": {
+    "nodeId": "1670:225",
+    "hash": "b7e0f6dca9a64b5c1f6769ea1d5faf04823f1601:0,0,802,337",
+    "file": "apps/web/src/assets/ui/logo.png",
+    "width": 802,
+    "height": 336,
+    "art": {
+      "x": 0,
+      "y": 0,
+      "w": 802,
+      "h": 336
+    }
+  },
+  "ui/room-bg": {
+    "nodeId": "1670:227",
+    "hash": "6a4f820e3887acac79f85cfd6d993e6f47e5f991:0,0,1668,2388",
+    "file": "apps/web/src/assets/ui/room-bg.png",
+    "width": 1668,
+    "height": 2388,
+    "art": {
+      "x": 0,
+      "y": 0,
+      "w": 1668,
+      "h": 2388
+    }
+  },
+  "ui/tuts-card-1": {
+    "nodeId": "1670:237",
+    "hash": "94346635c55977533bcdbd50cc5099c9d4c1804e:1,1,928,1297",
+    "file": "apps/web/src/assets/ui/tuts-card-1.png",
+    "width": 923,
+    "height": 1292,
+    "art": {
+      "x": 6,
+      "y": 6,
+      "w": 923,
+      "h": 1292
+    }
+  },
+  "ui/tuts-card-2": {
+    "nodeId": "1670:239",
+    "hash": "7ee6b8bd97608e99d2aa09d806f585d54b87a115:11,1,906,1296",
+    "file": "apps/web/src/assets/ui/tuts-card-2.png",
+    "width": 901,
+    "height": 1291,
+    "art": {
+      "x": 16,
+      "y": 6,
+      "w": 901,
+      "h": 1291
+    }
+  }
+}

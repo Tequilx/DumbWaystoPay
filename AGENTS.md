@@ -51,6 +51,7 @@ Tailwind เป็น v4: token สีและฟอนต์อยู่ใน
 ```
 apps/
   web/                      # Vue แอปเดียว ทุกหน้าจอ
+    public/assets/          # Kaiwhan  รูปเกมที่ฐานข้อมูลชี้ถึง (/assets/monster/1/form2.png) ดึงจาก Figma
     src/
       screens/
         ipad/               # ฝน    route /ipad
@@ -58,6 +59,7 @@ apps/
         vote/               # บอย   route /vote
         admin/              # บอย   route /admin
         card/               # บอย   route /card/:token (ดาวน์โหลดการ์ดมอนสเตอร์)
+      assets/ui/ assets/emoji/  # Kaiwhan  รูปตกแต่งหน้าจอ ดึงจาก Figma (import ในหน้าจอได้)
       components/ui/        # บอย   Design System กลาง (ปุ่ม, การ์ด, แถบสถานะ, modal)
       composables/
         useGameRoom.ts      # Kaiwhan  ทางเดียวที่หน้าจอคุยกับ game server
@@ -264,7 +266,7 @@ interface GameState {
 | `monsters` | id, species, originInfo, history, baseNeed (0–100, ค่าเริ่ม 50), form1Url–form4Url, eggUrl, cardBackText, deletedAt |
 | `desire_items` | id, name, imageUrl, monsterId (ของ 1 ชิ้น = มอนสเตอร์ 1 ตัว), sortOrder, deletedAt (ของ 4 อย่าง: รองเท้า Rike, กระเป๋า Hermes, มือถือ iZone, นาฬิกา LOREX) |
 | `cosmetics` | id, name, category (8 หมวด), imageUrl, deletedAt |
-| `cosmetic_positions` | id, cosmeticId, monsterId, form (1–4), x, y (สัดส่วน 0–1 ของ canvas มอนสเตอร์), scale, rotation (unique cosmeticId+monsterId+form, ไม่มีแถว = ใช้ตำแหน่งกลางของหมวด) |
+| `cosmetic_positions` | id, cosmeticId, monsterId, form (1–4), x, y (จุดกึ่งกลาง เป็นสัดส่วนของกรอบมอนสเตอร์ 0–1, เกินได้ถึง −1..2), scale (ความกว้าง ÷ ความกว้างมอนสเตอร์), rotation (องศาตามเข็มนาฬิกา) (unique cosmeticId+monsterId+form, ไม่มีแถว = ใช้ตำแหน่งกลางของหมวด) |
 | `events` | id, title, kind (`scam`/`good`), category (`message`/`call`), effectMoney (ติดลบ = เสียเงิน), effectNeed (null = defaultNeedStep), dropCosmeticId (ต้องมีเมื่อ scam, ว่างเมื่อ good), callerName, callerImageUrl, audioUrl, published (false = ฉบับร่าง ไม่ถูกสุ่มเข้าเกม), deletedAt (เบอร์คนโทร mock ฝั่งหน้าบ้าน ไม่เก็บใน DB) |
 | `reward_items` | id, name, imageUrl, rate (อัตราออก ยิ่งมากยิ่งออกบ่อย), deletedAt |
 
@@ -336,10 +338,11 @@ Back Office ลบแบบ soft delete (`deletedAt`) เสมอ
 | Phone ฉบับล่าสุด | หน้า `[FINAL-LAST-FINAL]` section `Phone` (1359:20872) |
 | TV ฉบับล่าสุด | หน้า `[FINAL-LAST-FINAL]` section `TV` (1394:5363) |
 | Back Office | หน้า `Backoffice-Edit` (1171:5669) และ section `design-backoffice-version2` (943:14704) |
+| รูปเกมทั้งหมด | หน้า `Assets` (1663:1715) ชื่อกรอบ = ที่อยู่ไฟล์ ดู `docs/assets.md` |
 
 FigJam board (`s7V3ieD7t41LKOJTKotUzd`) ใช้ดูรายการฟีเจอร์เท่านั้น ข้ามกล่อง "5.4 การแบ่งหน้าที่ Front-end และ Back-end" ที่พูดถึง Next.js เพราะเป็นของโปรเจคอื่น และส่วนที่พูดถึง Laravel/Reverb/Supabase Realtime ถูกแทนด้วยหัวข้อ 3 แล้ว
 
-Asset จริง (มอนสเตอร์ 4 ชนิด × 4 ร่าง, ไข่, เครื่องแต่งกาย, ไอเทมรางวัล, อิโมจิ, เสียง) Kaiwhan จะลงเป็นไฟล์ Figma แยก ระหว่างนี้ใช้มอนสเตอร์สีเขียวในดีไซน์เป็น placeholder
+Asset จริงรวมอยู่ที่หน้า `Assets` ของไฟล์ดีไซน์ Kaiwhan วาดเพิ่มลงหน้านั้น แล้ว Claude ดึงลง repo ด้วย `assets:apply` (ขั้นตอนใน `docs/assets.md`) หน้าจอใช้รูปผ่าน URL จาก state/REST (รูปเกม) หรือ import จาก `apps/web/src/assets/` (รูปตกแต่ง) ห้ามก๊อปรูปจาก Figma เข้า repo เอง ยังขาด: มอนสเตอร์ชนิด 2–4 บางร่าง, ไข่ชนิด 2–4, ไอเทมรางวัล, เสียง
 
 ## 11. กฎการเขียนโค้ด
 
@@ -354,7 +357,7 @@ Asset จริง (มอนสเตอร์ 4 ชนิด × 4 ร่าง
 ## 12. เรื่องที่ยังไม่สรุป
 
 - [x] เป้าหมายถึงนัดรวมไฟล์ครั้งที่ 1 (ตกลงในประชุมทีม 22 ธ.ค. 2569 ดูด้านล่าง) ส่วน timeline หลังจากนั้นยังไม่สรุป
-- [ ] ไฟล์ Asset แยกใน Figma
+- [x] ไฟล์ Asset ใน Figma (หน้า `Assets`, 1 ม.ค. 2570) ยังรอรูปที่ขาดตามหัวข้อ 10
 - [ ] เวลาตัดสินใจต่อข้อ (`decisionSeconds`, ดีไซน์แสดง 20 วินาที) และเวลาต่อสายโทร
 - [ ] ชุดอิโมจิ และไอเทมรางวัลวงล้อพร้อมอัตราออก
 - [ ] ตำแหน่ง QR บนหน้าถ่ายทอดสดของ TV

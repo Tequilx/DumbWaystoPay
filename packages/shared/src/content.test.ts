@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ContentBundle, contentProblems, EventContent, EventInput } from './content.ts'
+import { ContentBundle, contentProblems, CosmeticPositionContent, EventContent, EventInput } from './content.ts'
 
 const read = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'))
@@ -60,4 +60,10 @@ test('EventInput rejects a caller name on a message event', () => {
     EventInput.safeParse({ ...scam, category: 'call', callerName: 'ธนาคาร' }).success,
     true,
   )
+})
+
+test('cosmetic positions may sit outside the monster frame (a pet floating beside it)', () => {
+  const p = { monsterId: 1, form: 4, x: 1.07, y: -0.2, scale: 0.4, rotation: 0 }
+  assert.ok(CosmeticPositionContent.safeParse(p).success)
+  assert.ok(!CosmeticPositionContent.safeParse({ ...p, x: 3 }).success)
 })
