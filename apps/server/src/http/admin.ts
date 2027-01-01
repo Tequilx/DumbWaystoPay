@@ -1,13 +1,13 @@
 // Back Office API: /api/admin/*. Everything except /login and /logout needs a logged-in account.
-// TODO(Kaiwhan): CRUD for monsters, cosmetics, items, reward-items, settings, games.
+// TODO(Kaiwhan): CRUD for monsters, cosmetics, items, reward-items, settings, games, stats.
 import { createRoute, OpenAPIHono, z } from '@hono/zod-openapi'
 import { bodyLimit } from 'hono/body-limit'
 import { matchMaker } from '@colyseus/core'
-import { and, count, countDistinct, desc, eq, ilike, isNull } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, isNull } from 'drizzle-orm'
 import { verifyPassword } from '../auth/password.ts'
 import { db } from '../db/client.ts'
 import { EventInput } from '@dwtp/shared/content'
-import { admins, cosmetics, desireItems, events, games, voters } from '../db/schema.ts'
+import { admins, cosmetics, events } from '../db/schema.ts'
 import { STAGE_ROOM, type StageRoom } from '../rooms/StageRoom.ts'
 import {
   checkImage,
@@ -423,16 +423,6 @@ adminRoutes.openapi(
 
 // --- game control ------------------------------------------------------------
 
-/** The running stage room, or undefined (not started yet, or no Colyseus server in tests). */
-async function stageRoom(): Promise<StageRoom | undefined> {
-  try {
-    const [listing] = await matchMaker.query({ name: STAGE_ROOM })
-    return listing ? (matchMaker.getLocalRoomById(listing.roomId) as StageRoom) : undefined
-  } catch {
-    return undefined
-  }
-}
-
 adminRoutes.openapi(
   createRoute({
     method: 'post',
@@ -455,101 +445,5 @@ adminRoutes.openapi(
     const room = matchMaker.getLocalRoomById(listing.roomId) as StageRoom | undefined
     await room?.adminReset()
     return c.json({ ok: true }, 200)
-  },
-)
-
-// --- overview stats ------------------------------------------------------------
-
-const Stats = z
-  .object({
-    players: z.number().openapi({ description: 'Games played (aborted games left out)' }),
-    finished: z.number().openapi({ description: 'Games that reached the ending' }),
-    wins: z.number().openapi({ description: 'win + special' }),
-    special: z.number().openapi({ description: 'Need 0 at the end (APPROVED stamp)' }),
-    losses: z.number(),
-    totalVoters: z.number().openapi({ description: 'Distinct voter names across all games' }),
-    votersNow: z.number().openapi({ description: 'Voters connected right now' }),
-    tvNow: z.number(),
-    topItem: z
-      .object({ id: z.number(), name: z.string(), count: z.number() })
-      .nullable()
-      .openapi({ description: 'Most-chosen desire item, null before any game' }),
-    current: z
-      .object({
-        phase: z.string(),
-        gameId: z.string().nullable(),
-        round: z.number(),
-        monsterName: z.string(),
-        need: z.number(),
-        money: z.number(),
-      })
-      .nullable()
-      .openapi({ description: 'The game on stage now, null when the room is not running' }),
-  })
-  .openapi('AdminStats')
-
-adminRoutes.openapi(
-  createRoute({
-    method: 'get',
-    path: '/stats',
-    tags: ['Admin'],
-    summary: 'Overview numbers for the Back Office home page',
-    security,
-    responses: {
-      200: { description: 'Stats', content: { 'application/json': { schema: Stats } } },
-      401: errorResponse('Not logged in'),
-    },
-  }),
-  async (c) => {
-    const st = (await stageRoom())?.state
-    const live = {
-      votersNow: st?.viewers.voters ?? 0,
-      tvNow: st?.viewers.tv ?? 0,
-      current: st
-        ? {
-            phase: st.phase,
-            gameId: st.gameId ?? null,
-            round: st.round,
-            monsterName: st.player.monsterName,
-            need: st.player.need,
-            money: st.player.money,
-          }
-        : null,
-    }
-    if (!db) {
-      const zero = { players: 0, finished: 0, wins: 0, special: 0, losses: 0, totalVoters: 0 }
-      return c.json({ ...zero, topItem: null, ...live }, 200)
-    }
-    const played = eq(games.aborted, false)
-    const byResult = await db
-      .select({ result: games.result, n: count() })
-      .from(games)
-      .where(played)
-      .groupBy(games.result)
-    const n = (r: string | null) => byResult.find((x) => x.result === r)?.n ?? 0
-    const [voterCount] = await db.select({ n: countDistinct(voters.name) }).from(voters)
-    const [top] = await db
-      .select({ id: desireItems.id, name: desireItems.name, count: count() })
-      .from(games)
-      .innerJoin(desireItems, eq(games.desireItemId, desireItems.id))
-      .where(played)
-      .groupBy(desireItems.id, desireItems.name)
-      .orderBy(desc(count()), desireItems.id)
-      .limit(1)
-    const players = byResult.reduce((sum, x) => sum + x.n, 0)
-    const wins = n('win') + n('special')
-    return c.json(
-      {
-        players,
-        finished: wins + n('lose'),
-        wins,
-        special: n('special'),
-        losses: n('lose'),
-        totalVoters: voterCount?.n ?? 0,
-        topItem: top ?? null,
-        ...live,
-      },
-      200,
-    )
   },
 )

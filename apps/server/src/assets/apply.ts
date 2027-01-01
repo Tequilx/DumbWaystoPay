@@ -10,8 +10,5 @@ if (!dir) {
   process.exit(1)
 }
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
-const report = await runApply({
-  incomingDir: path.resolve(process.env.INIT_CWD ?? process.cwd(), dir),
-  repoRoot,
-})
+const report = await runApply({ incomingDir: path.resolve(process.env.INIT_CWD ?? process.cwd(), dir), repoRoot })
 console.log(reportMarkdown(report))

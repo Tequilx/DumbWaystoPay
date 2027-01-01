@@ -69,24 +69,9 @@ export function outputFor(t: AssetTarget): {
 } {
   const minDisplay = MIN_DISPLAY[t.kind]
   if (t.kind === 'ui')
-    return {
-      file: `apps/web/src/assets/ui/${t.name}.png`,
-      url: null,
-      minDisplay,
-      maxEdge: UI_MAX_EDGE,
-    }
+    return { file: `apps/web/src/assets/ui/${t.name}.png`, url: null, minDisplay, maxEdge: UI_MAX_EDGE }
   if (t.kind === 'emoji')
-    return {
-      file: `apps/web/src/assets/emoji/${t.name}.png`,
-      url: null,
-      minDisplay,
-      maxEdge: GAME_MAX_EDGE,
-    }
+    return { file: `apps/web/src/assets/emoji/${t.name}.png`, url: null, minDisplay, maxEdge: GAME_MAX_EDGE }
   const p = pathOf(t)
-  return {
-    file: `apps/web/public/assets/${p}.png`,
-    url: `/assets/${p}.png`,
-    minDisplay,
-    maxEdge: GAME_MAX_EDGE,
-  }
+  return { file: `apps/web/public/assets/${p}.png`, url: `/assets/${p}.png`, minDisplay, maxEdge: GAME_MAX_EDGE }
 }
