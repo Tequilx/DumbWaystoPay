@@ -82,6 +82,21 @@ function askDelete(m: Monster) {
   })
 }
 
+const FALLBACK_MONSTER_IMG: Record<number, string> = {
+  1: '/assets/monster/1/form1.png',
+  2: '/assets/monster/2/form2.png',
+  3: '/assets/monster/3/form1.png',
+  4: '/assets/monster/4/form1.png',
+}
+
+function monsterImg(m: Monster): string {
+  return m.form2Url || m.form1Url || FALLBACK_MONSTER_IMG[m.id] || '/assets/monster/1/form1.png'
+}
+
+function itemImg(id: number): string {
+  return `/assets/item/${id}.png`
+}
+
 onMounted(load)
 </script>
 
@@ -221,19 +236,21 @@ onMounted(load)
         <td class="px-3 py-3 font-semibold">{{ m.id }}</td>
         <td class="px-3 py-3 text-center">
           <img
-            v-if="m.form2Url || m.form1Url"
-            :src="m.form2Url ?? m.form1Url ?? ''"
+            :src="monsterImg(m)"
             :alt="m.species"
-            class="mx-auto size-11 rounded-xl border border-ink bg-bg object-contain"
+            class="mx-auto size-12 rounded-xl border border-ink/20 bg-bg p-1 object-contain"
           />
-          <span
-            v-else
-            class="mx-auto inline-flex size-11 items-center justify-center rounded-xl border-admin-surface bg-green/70 text-xs font-bold text-ink"
-          >
-            #{{ m.id }}
-          </span>
         </td>
-        <td class="px-3 py-3 font-medium">{{ m.desireItem ?? '—' }}</td>
+        <td class="px-3 py-3 font-medium">
+          <div class="flex items-center gap-2.5">
+            <img
+              :src="itemImg(m.id)"
+              :alt="m.desireItem ?? ''"
+              class="size-10 shrink-0 rounded-lg border border-ink/20 bg-bg p-0.5 object-contain"
+            />
+            <span>{{ m.desireItem ?? '—' }}</span>
+          </div>
+        </td>
         <td class="px-3 py-3 font-semibold">{{ m.species }}</td>
         <td class="max-w-[220px] px-3 py-3 text-xs text-ink/80">{{ m.history || '—' }}</td>
         <td class="max-w-[220px] px-3 py-3 text-xs text-ink/80">{{ m.originInfo || '—' }}</td>

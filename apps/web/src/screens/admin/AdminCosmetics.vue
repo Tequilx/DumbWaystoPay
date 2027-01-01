@@ -224,11 +224,11 @@ onMounted(load)
         </td>
         <td class="px-3 py-3 font-semibold">{{ c.id }}</td>
         <td class="px-3 py-3 text-center">
-          <span
-            class="mx-auto inline-flex size-10 items-center justify-center rounded-xl border border-ink/40 bg-bg text-ink/60"
-          >
-            <i class="pi pi-star" />
-          </span>
+          <img
+            :src="`/assets/cosmetic/${c.category}/${c.id}.png`"
+            :alt="c.name"
+            class="mx-auto size-11 rounded-xl border border-ink/20 bg-bg p-1 object-contain"
+          />
         </td>
         <td class="px-4 py-3 font-medium">{{ c.name }}</td>
         <td class="px-3 py-3 text-center">

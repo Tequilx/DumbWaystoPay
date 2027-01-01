@@ -25,7 +25,16 @@ const loading = ref(false)
 const formMode = ref(false)
 const editing = ref<AdminEvent | null>(null)
 
-const cosmeticNameById = computed(() => new Map(cosmetics.value.map((c) => [c.id, c.name])))
+const cosmeticById = computed(() => new Map(cosmetics.value.map((c) => [c.id, c])))
+
+function eventThumb(e: AdminEvent): string | null {
+  if (e.callerImageUrl) return e.callerImageUrl
+  if (e.dropCosmeticId) {
+    const c = cosmeticById.value.get(e.dropCosmeticId)
+    if (c) return `/assets/cosmetic/${c.category}/${c.id}.png`
+  }
+  return null
+}
 
 let requestId = 0
 async function load() {
@@ -226,17 +235,17 @@ const money = (n: number) => (n > 0 ? '+' : '') + n.toLocaleString('th-TH')
           </span>
         </td>
         <td class="px-3 py-3">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2.5">
             <img
-              v-if="e.callerImageUrl"
-              :src="e.callerImageUrl"
+              v-if="eventThumb(e)"
+              :src="eventThumb(e)!"
               alt=""
-              class="size-9 rounded-lg border border-ink object-cover"
+              class="size-10 shrink-0 rounded-lg border border-ink/25 bg-bg p-0.5 object-contain"
             />
             <span class="text-xs text-ink/80">
               {{
                 e.dropCosmeticId
-                  ? (cosmeticNameById.get(e.dropCosmeticId) ?? `#${e.dropCosmeticId}`)
+                  ? (cosmeticById.get(e.dropCosmeticId)?.name ?? `#${e.dropCosmeticId}`)
                   : '—'
               }}
             </span>

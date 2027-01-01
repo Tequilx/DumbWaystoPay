@@ -1,7 +1,13 @@
 <script setup lang="ts">
-// Floating emoji trigger + 6-emoji panel with 1s cooldown (AGENTS.md section 7). Owner: บอย.
+// Floating emoji trigger + 6 real drawn emoji stickers with 1s cooldown. Owner: บอย.
 import { onBeforeUnmount, ref } from 'vue'
 import { EMOJI_COOLDOWN_MS } from '@dwtp/shared'
+import emojiAngry from '@/assets/emoji/angry.png'
+import emojiLove from '@/assets/emoji/love.png'
+import emojiMoney from '@/assets/emoji/money.png'
+import emojiOh from '@/assets/emoji/oh.png'
+import emojiSad from '@/assets/emoji/sad.png'
+import emojiSilly from '@/assets/emoji/silly.png'
 import { UiIcon } from '@/components/ui'
 
 defineProps<{
@@ -12,12 +18,12 @@ defineProps<{
 const emit = defineEmits<{ send: [emojiId: string] }>()
 
 const EMOJIS = [
-  { id: 'shock', symbol: '😱', label: 'ตกใจ' },
-  { id: 'love', symbol: '😍', label: 'ชอบมาก' },
-  { id: 'laugh', symbol: '😂', label: 'ขำ' },
-  { id: 'angry', symbol: '😡', label: 'โกรธ' },
-  { id: 'money', symbol: '🤑', label: 'โลภ' },
-  { id: 'clap', symbol: '👏', label: 'ปรบมือ' },
+  { id: 'oh', img: emojiOh, label: 'ตกใจ' },
+  { id: 'love', img: emojiLove, label: 'ชอบมาก' },
+  { id: 'silly', img: emojiSilly, label: 'ขำ' },
+  { id: 'angry', img: emojiAngry, label: 'โกรธ' },
+  { id: 'money', img: emojiMoney, label: 'โลภ' },
+  { id: 'sad', img: emojiSad, label: 'เศร้า' },
 ] as const
 
 const open = ref(false)
@@ -38,7 +44,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
   <div class="relative inline-flex flex-col" :class="centered ? 'items-center' : 'items-start'">
-    <!-- Popup emoji grid -->
+    <!-- Popup 6 real emoji stickers -->
     <div
       v-if="open"
       class="absolute bottom-full z-30 mb-3 grid w-52 grid-cols-3 gap-2 rounded-2xl border-mobile bg-primary p-2.5 shadow-cartoon"
@@ -50,10 +56,10 @@ onBeforeUnmount(() => clearTimeout(timer))
         type="button"
         :disabled="disabled || cooling"
         :aria-label="e.label"
-        class="flex size-14 cursor-pointer items-center justify-center rounded-xl border-mobile bg-surface text-2xl transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+        class="flex size-14 cursor-pointer items-center justify-center rounded-xl border-mobile bg-surface p-1.5 transition-transform hover:scale-105 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
         @click="pick(e.id)"
       >
-        {{ e.symbol }}
+        <img :src="e.img" :alt="e.label" draggable="false" class="size-full object-contain" />
       </button>
     </div>
 

@@ -55,21 +55,13 @@ const subtitle = computed(() => {
       <span>{{ subtitle }}</span>
     </p>
 
-    <!-- Cute waiting monster placeholder -->
-    <div
-      class="my-2 flex h-28 w-36 animate-bounce flex-col items-center justify-center rounded-[50%_50%_42%_42%] border-mobile-media bg-green shadow-cartoon [animation-duration:2.4s]"
-      aria-hidden="true"
-    >
-      <div class="flex items-center gap-6">
-        <span class="size-3.5 rounded-full bg-ink" />
-        <span class="size-3.5 rounded-full bg-ink" />
-      </div>
-      <div class="mt-2 flex items-center gap-5">
-        <span class="h-2.5 w-4 rounded-full bg-pink" />
-        <span class="h-2.5 w-3 rounded-b-full border-b-2 border-ink" />
-        <span class="h-2.5 w-4 rounded-full bg-pink" />
-      </div>
-    </div>
+    <!-- Real monster art -->
+    <img
+      src="/assets/monster/1/form1.png"
+      alt="มอนสเตอร์กำลังรอ"
+      draggable="false"
+      class="my-2 h-32 w-auto animate-bounce object-contain select-none [animation-duration:2.4s]"
+    />
 
     <p class="type-mobile-subtext text-disabled-text">
       เข้าร่วมในชื่อ <b class="text-ink">{{ voterName }}</b> · ...รอเปิดโหวตรอบต่อไป...

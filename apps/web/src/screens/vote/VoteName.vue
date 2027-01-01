@@ -9,6 +9,7 @@ import {
   type NameError,
 } from '@dwtp/shared'
 import { UiBadge, UiButton, UiIcon } from '@/components/ui'
+import logoImg from '@/assets/ui/logo.png'
 
 const props = defineProps<{
   initialName?: string
@@ -71,15 +72,14 @@ function onSubmit() {
     class="flex flex-1 flex-col items-center justify-between py-8 text-center"
     @submit.prevent="onSubmit"
   >
-    <!-- Logo + hint -->
+    <!-- Official logo + hint -->
     <div class="flex flex-col items-center gap-3">
-      <div class="flex flex-col items-center">
-        <h1 class="font-logo text-4xl font-bold tracking-tight text-ink">
-          <span class="text-orange">D</span><span class="text-yellow">U</span
-          ><span class="text-deepblue">M</span><span class="text-pink">B</span>
-        </h1>
-        <p class="-mt-1 font-logo text-xl font-bold text-primary">WAYS TO PAY</p>
-      </div>
+      <img
+        :src="logoImg"
+        alt="Dumb Ways to Pay"
+        draggable="false"
+        class="h-auto w-56 select-none"
+      />
       <UiBadge variant="yellow" size="sm">แนวทางการใช้จ่ายฉบับคนคิดน้อย</UiBadge>
       <p class="mt-2 inline-flex items-center gap-2 type-mobile-subtext text-ink">
         <span class="size-2.5 rounded-full border border-ink bg-orange" />

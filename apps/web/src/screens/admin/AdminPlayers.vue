@@ -8,6 +8,7 @@ import AdminTableShell from './AdminTableShell.vue'
 interface PlayerRow {
   id: number
   monsterName: string
+  monsterImg: string
   desireItem: string
   money: number
   need: number
@@ -23,6 +24,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10017,
     monsterName: 'Mickey',
+    monsterImg: '/assets/monster/1/form1.png',
     desireItem: 'มือถือ iZone',
     money: 8230,
     need: 0,
@@ -31,6 +33,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10016,
     monsterName: 'Poking',
+    monsterImg: '/assets/monster/1/form3.png',
     desireItem: 'มือถือ iZone',
     money: 0,
     need: 100,
@@ -39,6 +42,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10015,
     monsterName: 'EGG_SWEET',
+    monsterImg: '/assets/monster/1/form4.png',
     desireItem: 'มือถือ iZone',
     money: 0,
     need: 100,
@@ -47,6 +51,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10014,
     monsterName: 'KAIDum',
+    monsterImg: '/assets/monster/4/form1.png',
     desireItem: 'นาฬิกา Lorex',
     money: 0,
     need: 100,
@@ -55,6 +60,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10013,
     monsterName: 'Obaboi',
+    monsterImg: '/assets/monster/2/form2.png',
     desireItem: 'กระเป๋า Hermes',
     money: 0,
     need: 100,
@@ -63,6 +69,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10012,
     monsterName: 'Ehe121',
+    monsterImg: '/assets/monster/2/form3.png',
     desireItem: 'กระเป๋า Hermes',
     money: 0,
     need: 100,
@@ -71,6 +78,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10011,
     monsterName: 'ZooZoo',
+    monsterImg: '/assets/monster/3/form1.png',
     desireItem: 'นาฬิกา Lorex',
     money: 3400,
     need: 30,
@@ -79,6 +87,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10010,
     monsterName: 'Hanabi',
+    monsterImg: '/assets/monster/4/form1.png',
     desireItem: 'นาฬิกา Lorex',
     money: -250,
     need: 95,
@@ -87,6 +96,7 @@ const sampleRows = ref<PlayerRow[]>([
   {
     id: 10009,
     monsterName: 'Neo121',
+    monsterImg: '/assets/monster/1/form2.png',
     desireItem: 'กระเป๋า Hermes',
     money: -2600,
     need: 100,
@@ -167,11 +177,11 @@ function askDelete(p: PlayerRow) {
         </td>
         <td class="px-3 py-3 font-semibold">{{ p.id }}</td>
         <td class="px-3 py-3 text-center">
-          <span
-            class="mx-auto inline-flex size-10 items-center justify-center rounded-full border-admin-surface bg-green/80 text-xs font-bold text-ink"
-          >
-            {{ p.monsterName.slice(0, 2).toUpperCase() }}
-          </span>
+          <img
+            :src="p.monsterImg"
+            :alt="p.monsterName"
+            class="mx-auto size-11 rounded-xl border border-ink/20 bg-bg p-0.5 object-contain"
+          />
         </td>
         <td class="px-3 py-3 font-semibold">{{ p.monsterName }}</td>
         <td class="px-3 py-3">{{ p.desireItem }}</td>
