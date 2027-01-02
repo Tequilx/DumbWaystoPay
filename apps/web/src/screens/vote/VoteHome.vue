@@ -1,55 +1,58 @@
 <script setup lang="ts">
-// Phone screen 1: HOME (Figma 1359:20873) with real logo, egg, and monster assets. Owner: บอย.
+// Phone screen 1: HOME (Figma 1411:12530) with real logo, egg, and monster assets. Owner: บอย.
 import logoImg from '@/assets/ui/logo.png'
-import roomBgImg from '@/assets/ui/room-bg.png'
-import { UiBadge, UiButton } from '@/components/ui'
+import { UiButton } from '@/components/ui'
 
 defineEmits<{ start: [] }>()
 </script>
 
 <template>
   <section
-    class="relative -mx-5 -mb-6 flex flex-1 flex-col items-center justify-between overflow-hidden px-5 py-10 text-center"
+    class="relative flex flex-1 flex-col items-center justify-between pt-14 pb-6 text-center"
   >
-    <!-- Background image (room-bg.png) -->
-    <img
-      :src="roomBgImg"
-      alt=""
-      aria-hidden="true"
-      draggable="false"
-      class="pointer-events-none absolute inset-0 size-full object-cover select-none"
-    />
-
-    <!-- Official logo + tagline -->
-    <div class="relative z-10 flex flex-col items-center gap-3">
+    <!-- Official logo + yellow tagline box (matches Figma 1411:12539 & VoteName) -->
+    <div class="flex flex-col items-center">
       <img
         :src="logoImg"
         alt="Dumb Ways to Pay"
         draggable="false"
-        class="h-auto w-64 select-none"
+        class="h-auto w-[244px] select-none"
       />
-      <UiBadge variant="yellow" size="md">แนวทางการใช้จ่ายฉบับคนคิดน้อย</UiBadge>
+      <div
+        class="mt-1 flex h-[33px] w-[196px] -rotate-[0.32deg] items-center justify-center rounded-[6px] border-[1.7px] border-ink bg-yellow shadow-[0_2px_3px_rgba(0,0,0,0.2)]"
+      >
+        <span class="text-[11.5px] leading-[1.32] font-semibold text-black">
+          แนวทางการใช้จ่ายฉบับคนคิดน้อย
+        </span>
+      </div>
     </div>
 
     <!-- Real egg & monster art from public/assets/monster/1/ -->
-    <div class="relative z-10 my-4 flex items-end justify-center gap-1">
+    <div class="my-4 flex items-end justify-center gap-1">
       <img
         src="/assets/monster/1/egg.png"
         alt="ไข่มอนสเตอร์"
         draggable="false"
-        class="h-40 w-auto object-contain select-none"
+        class="h-44 w-auto object-contain select-none"
       />
       <img
         src="/assets/monster/1/form1.png"
         alt="มอนสเตอร์"
         draggable="false"
-        class="-ml-6 h-32 w-auto object-contain select-none"
+        class="-ml-4 h-36 w-auto object-contain select-none"
       />
     </div>
 
-    <!-- CTA -->
-    <div class="relative z-10 w-full max-w-[260px]">
-      <UiButton variant="yellow" device="mobile" size="lg" block @click="$emit('start')">
+    <!-- Primary CTA (Figma 1623:323: 244x55, rounded-[25px]) -->
+    <div class="w-[244px]">
+      <UiButton
+        variant="yellow"
+        device="mobile"
+        size="lg"
+        block
+        class="!h-[55px] !rounded-[25px] !text-[24px]"
+        @click="$emit('start')"
+      >
         เริ่มโหวต
       </UiButton>
     </div>

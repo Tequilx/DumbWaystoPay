@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Phone screen 4: Waiting / idle between voting rounds. Owner: บอย.
+// Phone screen 4: Waiting / idle between voting rounds (Figma 1411:13355 style). Owner: บอย.
 import { computed } from 'vue'
 import type { Phase } from '@dwtp/shared'
 
@@ -26,45 +26,58 @@ const subtitle = computed(() => {
     case 'naming':
       return 'ผู้เล่นกำลังตั้งชื่อมอนสเตอร์...'
     case 'monsterInfo':
-      return 'กำลังแนะนำตัวมอนสเตอร์ เตรียมตัวโหวตรอบที่ 2!'
+      return 'กำลังแนะนำตัวมอนสเตอร์'
     case 'roundPlaying':
-      return props.round >= 5
-        ? 'รอบสุดท้ายแล้ว! ไม่มีโหวต ส่งอิโมจิเชียร์ได้เลย'
-        : `ขณะนี้ผู้เล่นกำลังทำธุรกรรม รอบที่ ${props.round}/5`
+      return props.round >= 5 ? 'รอบสุดท้ายแล้ว! ส่งอิโมจิเชียร์ได้เลย' : 'ขณะนี้ผู้เล่นกำลังทำธุรกรรม'
     case 'roundSummary':
-      return `กำลังสรุปผลรอบที่ ${props.round}/5`
+      return 'กำลังสรุปผลรอบปัจจุบัน'
     case 'ending':
     case 'card':
-      return 'ขอบคุณที่ร่วมโหวต! รอเล่นเกมถัดไปได้เลย'
+      return 'ขอบคุณที่ร่วมโหวต!'
     default:
       return 'รอเปิดโหวตรอบถัดไป...'
   }
 })
+
+const roundLabel = computed(() => {
+  if (props.round > 0) return `รอบที่ ${props.round}/5`
+  if (props.phase === 'monsterInfo') return 'เตรียมตัวโหวตรอบที่ 2!'
+  return `เข้าร่วมในชื่อ ${props.voterName}`
+})
 </script>
 
 <template>
-  <section class="flex flex-1 flex-col items-center justify-center gap-6 py-8 text-center">
-    <!-- Pill heading -->
-    <div class="rounded-pill border-mobile bg-surface px-8 py-2 shadow-cartoon">
-      <h1 class="type-mobile-h1 text-ink">{{ heading }}</h1>
+  <section class="flex flex-1 flex-col items-center justify-between pt-8 pb-6 text-center">
+    <!-- Top group: Header box + 2-line live status (Figma 1411:13355) -->
+    <div class="flex flex-col items-center">
+      <div
+        class="flex h-[90px] w-[290px] items-center justify-center rounded-[20px] border-2 border-ink bg-surface shadow-[0_3px_3.5px_rgba(0,0,0,0.25)]"
+      >
+        <h1 class="text-[40px] leading-[1.32] font-medium text-black">{{ heading }}</h1>
+      </div>
+
+      <div class="mt-9 flex flex-col items-center gap-3">
+        <p class="inline-flex items-center gap-3 text-[20px] leading-[1.32] text-black">
+          <span
+            class="size-[15px] shrink-0 rounded-full border-[1.5px] border-ink bg-orange shadow-[0_2px_3px_rgba(0,0,0,0.25)]"
+          />
+          <span>{{ subtitle }}</span>
+        </p>
+        <p class="text-[20px] leading-[1.32] font-medium text-black">
+          {{ roundLabel }}
+        </p>
+      </div>
     </div>
 
-    <!-- Live status -->
-    <p class="inline-flex items-center gap-2 type-mobile-body text-ink">
-      <span class="size-2.5 shrink-0 rounded-full border border-ink bg-orange" />
-      <span>{{ subtitle }}</span>
-    </p>
-
-    <!-- Real monster art -->
-    <img
-      src="/assets/monster/1/form1.png"
-      alt="มอนสเตอร์กำลังรอ"
-      draggable="false"
-      class="my-2 h-32 w-auto animate-bounce object-contain select-none [animation-duration:2.4s]"
-    />
-
-    <p class="type-mobile-subtext text-disabled-text">
-      เข้าร่วมในชื่อ <b class="text-ink">{{ voterName }}</b> · ...รอเปิดโหวตรอบต่อไป...
-    </p>
+    <!-- Center group: Real monster art + waiting label -->
+    <div class="my-auto flex flex-col items-center gap-3 pt-6">
+      <img
+        src="/assets/monster/1/form1.png"
+        alt="มอนสเตอร์กำลังรอ"
+        draggable="false"
+        class="h-[130px] w-auto animate-bounce object-contain select-none [animation-duration:2.4s]"
+      />
+      <p class="text-[26px] leading-[1.32] font-medium text-black/60">...รอโหวตรอบต่อไป...</p>
+    </div>
   </section>
 </template>

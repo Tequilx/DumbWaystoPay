@@ -172,6 +172,7 @@ const iconLabels: Record<UiIconName, string> = {
   download: 'Download',
   call: 'Call',
   emoji: 'Emoji Chat',
+  'emoji-active': 'Emoji Chat (Active)',
   message: 'Message',
   'phone-ring': 'Incoming Call',
 }

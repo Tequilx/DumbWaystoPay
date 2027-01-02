@@ -7,6 +7,7 @@ export const UI_ICON_NAMES = [
   'download',
   'call',
   'emoji',
+  'emoji-active',
   'message',
   'phone-ring',
 ] as const

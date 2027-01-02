@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Phone screen 3: Voter name entry + dice randomizer (Figma 1359:20990). Owner: บอย.
+// Phone screen 3: Voter name entry + dice randomizer (Figma 1411:12647). Owner: บอย.
 import { computed, ref } from 'vue'
 import {
   NAME_ERROR_TEXT,
@@ -8,7 +8,7 @@ import {
   validateName,
   type NameError,
 } from '@dwtp/shared'
-import { UiBadge, UiButton, UiIcon } from '@/components/ui'
+import { UiButton, UiIcon } from '@/components/ui'
 import logoImg from '@/assets/ui/logo.png'
 
 const props = defineProps<{
@@ -69,42 +69,54 @@ function onSubmit() {
 
 <template>
   <form
-    class="flex flex-1 flex-col items-center justify-between py-8 text-center"
+    class="flex flex-1 flex-col items-center justify-between pt-14 pb-6 text-center"
     @submit.prevent="onSubmit"
   >
-    <!-- Official logo + hint -->
-    <div class="flex flex-col items-center gap-3">
+    <!-- Official logo + yellow tagline box + 2-line status (Figma 1411:12675) -->
+    <div class="flex flex-col items-center">
       <img
         :src="logoImg"
         alt="Dumb Ways to Pay"
         draggable="false"
-        class="h-auto w-56 select-none"
+        class="h-auto w-[244px] select-none"
       />
-      <UiBadge variant="yellow" size="sm">แนวทางการใช้จ่ายฉบับคนคิดน้อย</UiBadge>
-      <p class="mt-2 inline-flex items-center gap-2 type-mobile-subtext text-ink">
-        <span class="size-2.5 rounded-full border border-ink bg-orange" />
-        เริ่มโหวตได้ตั้งแต่รอบที่ 2 ขึ้นไป
-      </p>
+      <div
+        class="mt-1 flex h-[33px] w-[196px] -rotate-[0.32deg] items-center justify-center rounded-[6px] border-[1.7px] border-ink bg-yellow shadow-[0_2px_3px_rgba(0,0,0,0.2)]"
+      >
+        <span class="text-[11.5px] leading-[1.32] font-semibold text-black">
+          แนวทางการใช้จ่ายฉบับคนคิดน้อย
+        </span>
+      </div>
+
+      <div class="mt-9 flex flex-col items-center gap-1.5">
+        <p class="inline-flex items-center gap-3 text-[18px] leading-[1.32] text-black">
+          <span
+            class="size-[15px] shrink-0 rounded-full border-[1.5px] border-ink bg-orange shadow-[0_2px_3px_rgba(0,0,0,0.25)]"
+          />
+          <span>เตรียมพร้อมเข้าห้องโหวต</span>
+        </p>
+        <p class="text-[14px] leading-[1.32] font-medium text-[#7E7E7E]">
+          เริ่มโหวตได้ตั้งแต่รอบที่ 2 ขึ้นไป
+        </p>
+      </div>
     </div>
 
-    <!-- Name input -->
-    <div class="w-full text-left">
+    <!-- Name input (Figma 1411:12653) -->
+    <div class="w-full max-w-[300px] text-left">
       <div class="mb-2 flex items-baseline justify-between px-1">
-        <label for="voter-name-input" class="type-mobile-body font-semibold text-ink">
+        <label for="voter-name-input" class="text-[20px] leading-[1.32] font-semibold text-ink">
           ตั้งชื่อเล่นของคุณ
         </label>
         <span
-          class="type-mobile-caption"
-          :class="
-            length > NAME_MAX_LENGTH ? 'text-orange-pressed font-semibold' : 'text-disabled-text'
-          "
+          class="text-[18px] leading-[1.32] font-medium"
+          :class="length > NAME_MAX_LENGTH ? 'font-semibold text-orange-pressed' : 'text-ink'"
         >
           {{ length }}/{{ NAME_MAX_LENGTH }}
         </span>
       </div>
 
       <div
-        class="flex items-center gap-2 rounded-pill border-mobile bg-surface px-4 py-2 shadow-cartoon focus-within:border-primary"
+        class="flex h-[57px] items-center gap-2 rounded-[29px] border-2 border-ink bg-white pr-3 pl-6 shadow-[inset_0px_3px_6.6px_1px_rgba(0,0,0,0.25)] focus-within:border-primary"
       >
         <input
           id="voter-name-input"
@@ -112,17 +124,17 @@ function onSubmit() {
           type="text"
           autocomplete="nickname"
           placeholder="พิมพ์ชื่อเล่น..."
-          class="w-full bg-transparent type-mobile-body text-ink outline-none placeholder:text-disabled-text"
+          class="w-full bg-transparent text-[18px] leading-[1.32] font-medium text-black outline-none placeholder:text-disabled-text"
           @input="localError = null"
         />
         <button
           type="button"
           aria-label="สุ่มชื่อเล่น"
           title="สุ่มชื่อเล่น"
-          class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-surface-hover active:scale-95"
+          class="flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-surface-hover active:scale-95"
           @click="pickRandom"
         >
-          <UiIcon name="dice" size="md" />
+          <UiIcon name="dice" size="lg" />
         </button>
       </div>
 
@@ -131,15 +143,16 @@ function onSubmit() {
       </p>
     </div>
 
-    <!-- Submit CTA -->
-    <div class="flex w-full max-w-[260px] flex-col items-center gap-2">
-      <p class="type-mobile-subtext text-disabled-text">พร้อมจะหลอกเพื่อนของคุณหรือยัง?</p>
+    <!-- Submit CTA (Figma 1411:12680) -->
+    <div class="flex w-[244px] flex-col items-center gap-2">
+      <p class="text-[14px] leading-[1.32] font-medium text-[#5D5D5D]">พร้อมจะหลอกเพื่อนของคุณหรือยัง?</p>
       <UiButton
         type="submit"
         variant="yellow"
         device="mobile"
         size="lg"
         block
+        class="!h-[55px] !rounded-[25px] !text-[24px]"
         :loading="connecting"
         :disabled="connecting"
       >
