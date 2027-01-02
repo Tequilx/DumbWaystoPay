@@ -342,7 +342,7 @@ Back Office ลบแบบ soft delete (`deletedAt`) เสมอ
 
 FigJam board (`s7V3ieD7t41LKOJTKotUzd`) ใช้ดูรายการฟีเจอร์เท่านั้น ข้ามกล่อง "5.4 การแบ่งหน้าที่ Front-end และ Back-end" ที่พูดถึง Next.js เพราะเป็นของโปรเจคอื่น และส่วนที่พูดถึง Laravel/Reverb/Supabase Realtime ถูกแทนด้วยหัวข้อ 3 แล้ว
 
-Asset จริงรวมอยู่ที่หน้า `Assets` ของไฟล์ดีไซน์ Kaiwhan วาดเพิ่มลงหน้านั้น แล้ว Claude ดึงลง repo ด้วย `assets:apply` (ขั้นตอนใน `docs/assets.md`) หน้าจอใช้รูปผ่าน URL จาก state/REST (รูปเกม) หรือ import จาก `apps/web/src/assets/` (รูปตกแต่ง) ห้ามก๊อปรูปจาก Figma เข้า repo เอง ยังขาด: มอนสเตอร์ชนิด 2–4 บางร่าง, ไข่ชนิด 2–4, ไอเทมรางวัล, เสียง
+Asset จริงรวมอยู่ที่หน้า `Assets` ของไฟล์ดีไซน์ Kaiwhan วาดเพิ่มลงหน้านั้น แล้ว Claude ดึงลง repo ด้วย `assets:apply` (ขั้นตอนใน `docs/assets.md`) หน้าจอใช้รูปผ่าน URL จาก state/REST (รูปเกม) หรือ import จาก `apps/web/src/assets/` (รูปตกแต่ง) ห้ามก๊อปรูปจาก Figma เข้า repo เอง รายการรูปที่มีแล้วอยู่ใน `docs/assets.md` หัวข้อ "มีรูปอะไรแล้ว" ยังขาด: มอนสเตอร์ชนิด 2–4 บางร่าง, ไข่ชนิด 2–4, ไอเทมรางวัล, เสียง
 
 ## 11. กฎการเขียนโค้ด
 
